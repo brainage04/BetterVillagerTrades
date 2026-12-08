@@ -41,8 +41,8 @@ public final class BetterVillagerTradesShowcase {
 
     public static void stage(final MinecraftServer server) {
         final ServerLevel level = server.overworld();
-        server.getGameRules().set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, true, server);
-        server.getGameRules().set(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES, true, server);
+        server.getGameRules().set(BetterVillagerTrades.maxEnchantedBookTrades, true, server);
+        server.getGameRules().set(BetterVillagerTrades.maxEnchantedItemTrades, true, server);
         final ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         player.teleportTo(level, 2.5, -60.0, 4.0, Set.of(), 180.0F, 0.0F, false);
 

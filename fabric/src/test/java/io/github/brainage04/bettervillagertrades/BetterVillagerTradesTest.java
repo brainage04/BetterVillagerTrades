@@ -34,8 +34,8 @@ class BetterVillagerTradesTest {
     @Test
     void registersCustomGameRulesWithEnabledDefaults() {
         final GameRules rules = new GameRules(FeatureFlags.DEFAULT_FLAGS);
-        assertTrue(rules.get(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES));
-        assertTrue(rules.get(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES));
+        assertTrue(rules.get(BetterVillagerTrades.maxEnchantedBookTrades));
+        assertTrue(rules.get(BetterVillagerTrades.maxEnchantedItemTrades));
     }
 
     @Test

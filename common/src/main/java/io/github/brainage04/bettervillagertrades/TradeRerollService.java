@@ -150,7 +150,7 @@ public final class TradeRerollService {
             return false;
         }
 
-        if (!(villager instanceof VillagerTradeReroller reroller)) {
+        if (!(villager instanceof IVillagerTradeReroller reroller)) {
             BetterVillagerTrades.LOGGER.error("Villager reroll mixin was not applied.");
             if (announceDenial) {
                 player.sendSystemMessage(

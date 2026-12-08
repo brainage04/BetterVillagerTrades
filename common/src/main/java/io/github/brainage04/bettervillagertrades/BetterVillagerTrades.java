@@ -34,8 +34,8 @@ public final class BetterVillagerTrades {
             new BooleanRule("max_enchanted_item_trades", true);
     public static final List<BooleanRule> GAME_RULES = List.of(BOOK_TRADES_RULE, ITEM_TRADES_RULE);
 
-    public static GameRule<Boolean> MAX_ENCHANTED_BOOK_TRADES;
-    public static GameRule<Boolean> MAX_ENCHANTED_ITEM_TRADES;
+    public static GameRule<Boolean> maxEnchantedBookTrades;
+    public static GameRule<Boolean> maxEnchantedItemTrades;
 
     private BetterVillagerTrades() {}
 
@@ -45,6 +45,10 @@ public final class BetterVillagerTrades {
 
     record TradeContext(
             ResourceKey<VillagerProfession> profession, int villagerLevel, int tradeIndex) {
+        private static final int JOURNEYMAN_LEVEL = 3;
+        private static final int EXPERT_LEVEL = 4;
+        private static final int MASTER_LEVEL = 5;
+
         private String professionName() {
             return titleCase(this.profession.identifier());
         }
@@ -53,9 +57,9 @@ public final class BetterVillagerTrades {
             return switch (this.villagerLevel) {
                 case 1 -> "Novice";
                 case 2 -> "Apprentice";
-                case 3 -> "Journeyman";
-                case 4 -> "Expert";
-                case 5 -> "Master";
+                case JOURNEYMAN_LEVEL -> "Journeyman";
+                case EXPERT_LEVEL -> "Expert";
+                case MASTER_LEVEL -> "Master";
                 default -> "Level " + this.villagerLevel;
             };
         }
@@ -116,13 +120,13 @@ public final class BetterVillagerTrades {
                         .collect(Collectors.joining(", "));
     }
 
-    public static void initialize(final GameRuleRegistrar gameRules) {
-        if (MAX_ENCHANTED_BOOK_TRADES != null) {
+    public static void initialize(final IGameRuleRegistrar gameRules) {
+        if (maxEnchantedBookTrades != null) {
             return;
         }
 
-        MAX_ENCHANTED_BOOK_TRADES = gameRules.register(BOOK_TRADES_RULE);
-        MAX_ENCHANTED_ITEM_TRADES = gameRules.register(ITEM_TRADES_RULE);
+        maxEnchantedBookTrades = gameRules.register(BOOK_TRADES_RULE);
+        maxEnchantedItemTrades = gameRules.register(ITEM_TRADES_RULE);
         LOGGER.info("{} initialized.", MOD_NAME);
     }
 
@@ -170,8 +174,8 @@ public final class BetterVillagerTrades {
             final int maxLevel) {
         final GameRule<Boolean> rule =
                 stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK)
-                        ? MAX_ENCHANTED_BOOK_TRADES
-                        : MAX_ENCHANTED_ITEM_TRADES;
+                        ? maxEnchantedBookTrades
+                        : maxEnchantedItemTrades;
         return level.getGameRules().get(rule) ? maxLevel : rolledLevel;
     }
 
@@ -186,8 +190,8 @@ public final class BetterVillagerTrades {
             final TradeModification modification =
                     maximizeTradeOffer(
                             offers.get(i),
-                            level.getGameRules().get(MAX_ENCHANTED_BOOK_TRADES),
-                            level.getGameRules().get(MAX_ENCHANTED_ITEM_TRADES));
+                            level.getGameRules().get(maxEnchantedBookTrades),
+                            level.getGameRules().get(maxEnchantedItemTrades));
             if (modification.modified() && LOGGER.isDebugEnabled()) {
                 LOGGER.debug(
                         buildTradeModificationLog(
@@ -207,7 +211,7 @@ public final class BetterVillagerTrades {
     public record BooleanRule(String name, boolean defaultValue) {}
 
     @FunctionalInterface
-    public interface GameRuleRegistrar {
+    public interface IGameRuleRegistrar {
         GameRule<Boolean> register(BooleanRule rule);
     }
 }

@@ -237,9 +237,9 @@ public final class BetterVillagerTradesGameTests {
                 "Loot outside a villager trade must keep the level vanilla rolled, "
                         + sharpness.value().getMinLevel());
         final var rules = level.getGameRules();
-        final boolean oldBooks = rules.get(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES);
+        final boolean oldBooks = rules.get(BetterVillagerTrades.maxEnchantedBookTrades);
         try {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, false, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, false, level.getServer());
             final ItemStack unmaxedBook = function.apply(new ItemStack(Items.BOOK), context);
             helper.assertTrue(
                     enchantmentLevel(unmaxedBook, DataComponents.STORED_ENCHANTMENTS, sharpness)
@@ -247,7 +247,7 @@ public final class BetterVillagerTradesGameTests {
                     "With the book rule off, a trade must keep the level vanilla rolled, "
                             + sharpness.value().getMinLevel());
         } finally {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, oldBooks, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, oldBooks, level.getServer());
         }
         helper.succeed();
     }
@@ -717,18 +717,18 @@ public final class BetterVillagerTradesGameTests {
     public static void registeredGamerulesControlOnlyNewOffers(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final var rules = level.getGameRules();
-        final boolean oldBooks = rules.get(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES);
-        final boolean oldItems = rules.get(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES);
+        final boolean oldBooks = rules.get(BetterVillagerTrades.maxEnchantedBookTrades);
+        final boolean oldItems = rules.get(BetterVillagerTrades.maxEnchantedItemTrades);
         final Holder<Enchantment> sharpness =
                 level.registryAccess()
                         .lookupOrThrow(Registries.ENCHANTMENT)
                         .getOrThrow(Enchantments.SHARPNESS);
         helper.assertTrue(
-                BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES.defaultValue()
+                BetterVillagerTrades.maxEnchantedBookTrades.defaultValue()
                         == BetterVillagerTrades.BOOK_TRADES_RULE.defaultValue(),
                 "The registered book rule must default to the shared default");
         helper.assertTrue(
-                BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES.defaultValue()
+                BetterVillagerTrades.maxEnchantedItemTrades.defaultValue()
                         == BetterVillagerTrades.ITEM_TRADES_RULE.defaultValue(),
                 "The registered item rule must default to the shared default");
         final Villager villager =
@@ -737,13 +737,9 @@ public final class BetterVillagerTradesGameTests {
             for (boolean books : new boolean[] {false, true}) {
                 for (boolean items : new boolean[] {false, true}) {
                     rules.set(
-                            BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES,
-                            books,
-                            level.getServer());
+                            BetterVillagerTrades.maxEnchantedBookTrades, books, level.getServer());
                     rules.set(
-                            BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES,
-                            items,
-                            level.getServer());
+                            BetterVillagerTrades.maxEnchantedItemTrades, items, level.getServer());
                     final MerchantOffers offers = new MerchantOffers();
                     offers.add(
                             new MerchantOffer(
@@ -798,8 +794,8 @@ public final class BetterVillagerTradesGameTests {
                 }
             }
         } finally {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, oldBooks, level.getServer());
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES, oldItems, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, oldBooks, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedItemTrades, oldItems, level.getServer());
         }
         helper.succeed();
     }
@@ -807,15 +803,15 @@ public final class BetterVillagerTradesGameTests {
     public static void levelUpMaximizesOnlyTheNewOffers(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final var rules = level.getGameRules();
-        final boolean oldBooks = rules.get(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES);
-        final boolean oldItems = rules.get(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES);
+        final boolean oldBooks = rules.get(BetterVillagerTrades.maxEnchantedBookTrades);
+        final boolean oldItems = rules.get(BetterVillagerTrades.maxEnchantedItemTrades);
         final Holder<Enchantment> sharpness =
                 level.registryAccess()
                         .lookupOrThrow(Registries.ENCHANTMENT)
                         .getOrThrow(Enchantments.SHARPNESS);
         try {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, true, level.getServer());
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES, true, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, true, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedItemTrades, true, level.getServer());
             final Villager villager =
                     createVillager(helper, level, VillagerProfession.WEAPONSMITH, 4, 2, 2, 2);
             final MerchantOffer oldOffer =
@@ -857,8 +853,8 @@ public final class BetterVillagerTradesGameTests {
                     foundNewEnchantedOffer,
                     "The master weaponsmith level-up must add an enchanted offer");
         } finally {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, oldBooks, level.getServer());
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES, oldItems, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, oldBooks, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedItemTrades, oldItems, level.getServer());
         }
         helper.succeed();
     }

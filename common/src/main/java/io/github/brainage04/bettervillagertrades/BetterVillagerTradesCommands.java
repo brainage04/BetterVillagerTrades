@@ -47,9 +47,9 @@ public final class BetterVillagerTradesCommands {
                                                                         .getPlayerOrException())))
                         .then(
                                 Commands.literal(FILTER_LITERAL)
-                                        .then(filterMutation("add", Mutation.ADD))
-                                        .then(filterMutation("remove", Mutation.REMOVE))
-                                        .then(filterMutation(TOGGLE_LITERAL, Mutation.TOGGLE))
+                                        .then(filterMutation("add", EnumMutation.ADD))
+                                        .then(filterMutation("remove", EnumMutation.REMOVE))
+                                        .then(filterMutation(TOGGLE_LITERAL, EnumMutation.TOGGLE))
                                         .then(
                                                 Commands.literal("list")
                                                         .executes(
@@ -65,7 +65,7 @@ public final class BetterVillagerTradesCommands {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> filterMutation(
-            final String name, final Mutation mutation) {
+            final String name, final EnumMutation mutation) {
         return Commands.literal(name)
                 .then(
                         itemArgument()
@@ -119,7 +119,7 @@ public final class BetterVillagerTradesCommands {
             final CommandSourceStack source,
             final Identifier item,
             final Optional<Identifier> enchantment,
-            final Mutation mutation)
+            final EnumMutation mutation)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         final ServerPlayer player = source.getPlayerOrException();
         if (!BuiltInRegistries.ITEM.containsKey(item)) {
@@ -248,7 +248,7 @@ public final class BetterVillagerTradesCommands {
         return changed ? 1 : 0;
     }
 
-    private enum Mutation {
+    private enum EnumMutation {
         ADD,
         REMOVE,
         TOGGLE

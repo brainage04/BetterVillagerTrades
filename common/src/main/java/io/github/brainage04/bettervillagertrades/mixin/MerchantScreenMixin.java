@@ -19,6 +19,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MerchantScreen.class)
 public abstract class MerchantScreenMixin extends AbstractContainerScreen<MerchantMenu> {
+    @Unique private static final int bettervillagertrades$CONTROLS_GAP = 4;
+    @Unique private static final int bettervillagertrades$BUTTON_WIDTH = 96;
+    @Unique private static final int bettervillagertrades$BUTTON_HEIGHT = 20;
+    @Unique private static final int bettervillagertrades$REROLL_X_OFFSET = 5;
+    @Unique private static final int bettervillagertrades$FILTER_X_OFFSET = 105;
     @Shadow private int shopItem;
 
     private MerchantScreenMixin(
@@ -32,7 +37,7 @@ public abstract class MerchantScreenMixin extends AbstractContainerScreen<Mercha
         if (connection == null) {
             return;
         }
-        final int controlsY = this.topPos + this.imageHeight + 4;
+        final int controlsY = this.topPos + this.imageHeight + bettervillagertrades$CONTROLS_GAP;
         if (BetterVillagerTradesCommands.isAvailable(
                 connection.getCommands(), BetterVillagerTradesCommands.REROLL_PATH)) {
             this.addRenderableWidget(
@@ -44,7 +49,11 @@ public abstract class MerchantScreenMixin extends AbstractContainerScreen<Mercha
                                                             " ",
                                                             BetterVillagerTradesCommands
                                                                     .REROLL_PATH)))
-                            .bounds(this.leftPos + 5, controlsY, 96, 20)
+                            .bounds(
+                                    this.leftPos + bettervillagertrades$REROLL_X_OFFSET,
+                                    controlsY,
+                                    bettervillagertrades$BUTTON_WIDTH,
+                                    bettervillagertrades$BUTTON_HEIGHT)
                             .build());
         }
         if (BetterVillagerTradesCommands.isAvailable(
@@ -53,7 +62,11 @@ public abstract class MerchantScreenMixin extends AbstractContainerScreen<Mercha
                     Button.builder(
                                     Component.translatable("bettervillagertrades.button.filter"),
                                     button -> this.bettervillagertrades$toggleSelectedFilter())
-                            .bounds(this.leftPos + 105, controlsY, 96, 20)
+                            .bounds(
+                                    this.leftPos + bettervillagertrades$FILTER_X_OFFSET,
+                                    controlsY,
+                                    bettervillagertrades$BUTTON_WIDTH,
+                                    bettervillagertrades$BUTTON_HEIGHT)
                             .build());
         }
     }
