@@ -30,11 +30,12 @@ public final class BetterVillagerTradesCommands {
 
     private BetterVillagerTradesCommands() {}
 
-    public static boolean isAvailable(CommandDispatcher<?> dispatcher, List<String> path) {
+    public static boolean isAvailable(
+            final CommandDispatcher<?> dispatcher, final List<String> path) {
         return dispatcher.findNode(path) != null;
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal(ROOT_LITERAL)
                         .then(
@@ -64,7 +65,7 @@ public final class BetterVillagerTradesCommands {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> filterMutation(
-            String name, Mutation mutation) {
+            final String name, final Mutation mutation) {
         return Commands.literal(name)
                 .then(
                         itemArgument()
@@ -115,12 +116,12 @@ public final class BetterVillagerTradesCommands {
     }
 
     private static int mutate(
-            CommandSourceStack source,
-            Identifier item,
-            Optional<Identifier> enchantment,
-            Mutation mutation)
+            final CommandSourceStack source,
+            final Identifier item,
+            final Optional<Identifier> enchantment,
+            final Mutation mutation)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
+        final ServerPlayer player = source.getPlayerOrException();
         if (!BuiltInRegistries.ITEM.containsKey(item)) {
             source.sendFailure(
                     Component.translatableWithFallback(
@@ -130,7 +131,7 @@ public final class BetterVillagerTradesCommands {
             return 0;
         }
         if (enchantment.isPresent()) {
-            ResourceKey<Enchantment> key =
+            final ResourceKey<Enchantment> key =
                     ResourceKey.create(Registries.ENCHANTMENT, enchantment.get());
             if (source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key).isEmpty()) {
                 source.sendFailure(
@@ -142,8 +143,8 @@ public final class BetterVillagerTradesCommands {
             }
         }
 
-        TradeFilter filter = new TradeFilter(item, enchantment);
-        PlayerTradeFilters filters = PlayerTradeFilters.get(source.getServer());
+        final TradeFilter filter = new TradeFilter(item, enchantment);
+        final PlayerTradeFilters filters = PlayerTradeFilters.get(source.getServer());
         return switch (mutation) {
             case ADD ->
                     changed(
@@ -164,7 +165,7 @@ public final class BetterVillagerTradesCommands {
                             "No protection existed for %s.",
                             filter);
             case TOGGLE -> {
-                boolean added = filters.toggle(player, filter);
+                final boolean added = filters.toggle(player, filter);
                 source.sendSuccess(
                         () ->
                                 Component.translatableWithFallback(
@@ -180,13 +181,13 @@ public final class BetterVillagerTradesCommands {
     }
 
     private static int changed(
-            CommandSourceStack source,
-            boolean changed,
-            String changedKey,
-            String unchangedKey,
-            String changedFallback,
-            String unchangedFallback,
-            TradeFilter filter) {
+            final CommandSourceStack source,
+            final boolean changed,
+            final String changedKey,
+            final String unchangedKey,
+            final String changedFallback,
+            final String unchangedFallback,
+            final TradeFilter filter) {
         source.sendSuccess(
                 () ->
                         Component.translatableWithFallback(
@@ -198,9 +199,9 @@ public final class BetterVillagerTradesCommands {
         return changed ? 1 : 0;
     }
 
-    private static int list(CommandSourceStack source)
+    private static int list(final CommandSourceStack source)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        List<TradeFilter> filters =
+        final List<TradeFilter> filters =
                 PlayerTradeFilters.get(source.getServer()).get(source.getPlayerOrException());
         if (filters.isEmpty()) {
             source.sendSuccess(
@@ -230,10 +231,10 @@ public final class BetterVillagerTradesCommands {
         return filters.size();
     }
 
-    private static int clear(CommandSourceStack source)
+    private static int clear(final CommandSourceStack source)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        boolean changed = PlayerTradeFilters.get(source.getServer()).clear(player);
+        final ServerPlayer player = source.getPlayerOrException();
+        final boolean changed = PlayerTradeFilters.get(source.getServer()).clear(player);
         source.sendSuccess(
                 () ->
                         Component.translatableWithFallback(

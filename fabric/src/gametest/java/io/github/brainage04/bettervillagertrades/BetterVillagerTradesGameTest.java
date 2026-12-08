@@ -5,92 +5,92 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class BetterVillagerTradesGameTest {
     @GameTest(maxTicks = 40)
-    public void generatedVillagerTradesAreMaxed(GameTestHelper helper) {
+    public void generatedVillagerTradesAreMaxed(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.generatedVillagerTradesAreMaxed(helper);
     }
 
     @GameTest
-    public void gamerulesIndependentlyControlBookAndItemTradeOutputs(GameTestHelper helper) {
+    public void gamerulesIndependentlyControlBookAndItemTradeOutputs(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.gamerulesIndependentlyControlBookAndItemTradeOutputs(helper);
     }
 
     @GameTest
-    public void bookTradePriceFollowsTheMaxLevelFormula(GameTestHelper helper) {
+    public void bookTradePriceFollowsTheMaxLevelFormula(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.bookTradePriceFollowsTheMaxLevelFormula(helper);
     }
 
     @GameTest(maxTicks = 40)
-    public void generatedBookTradePricesUseTheMaxLevel(GameTestHelper helper) {
+    public void generatedBookTradePricesUseTheMaxLevel(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.generatedBookTradePricesUseTheMaxLevel(helper);
     }
 
     @GameTest(maxTicks = 40)
-    public void rerollsUntradedVillagersWithoutProtectedOffers(GameTestHelper helper) {
+    public void rerollsUntradedVillagersWithoutProtectedOffers(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.rerollsUntradedVillagersWithoutProtectedOffers(helper);
     }
 
     @GameTest
-    public void filterCommandsValidateAndIsolatePlayers(GameTestHelper helper) {
+    public void filterCommandsValidateAndIsolatePlayers(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.filterCommandsValidateAndIsolatePlayers(helper);
     }
 
     @GameTest
-    public void rejectsIneligibleVillagersAndPreservesEmeralds(GameTestHelper helper) {
+    public void rejectsIneligibleVillagersAndPreservesEmeralds(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.rejectsIneligibleVillagersAndPreservesEmeralds(helper);
     }
 
     @GameTest
-    public void filtersMatchBothEnchantmentComponents(GameTestHelper helper) {
+    public void filtersMatchBothEnchantmentComponents(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.filtersMatchBothEnchantmentComponents(helper);
     }
 
     @GameTest
-    public void registeredGamerulesControlOnlyNewOffers(GameTestHelper helper) {
+    public void registeredGamerulesControlOnlyNewOffers(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.registeredGamerulesControlOnlyNewOffers(helper);
     }
 
     @GameTest
-    public void rerollRecalculatesOpenMerchantResult(GameTestHelper helper) {
+    public void rerollRecalculatesOpenMerchantResult(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.rerollRecalculatesOpenMerchantResult(helper);
     }
 
     @GameTest
-    public void spectatorsCannotReroll(GameTestHelper helper) {
+    public void spectatorsCannotReroll(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.spectatorsCannotReroll(helper);
     }
 
     @GameTest
-    public void offHandEmeraldsPassThrough(GameTestHelper helper) {
+    public void offHandEmeraldsPassThrough(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.offHandEmeraldsPassThrough(helper);
     }
 
     @GameTest
-    public void professionsWithoutNoviceTradesAreRejected(GameTestHelper helper) {
+    public void professionsWithoutNoviceTradesAreRejected(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.professionsWithoutNoviceTradesAreRejected(helper);
     }
 
     @GameTest
-    public void levelUpMaximizesOnlyTheNewOffers(GameTestHelper helper) {
+    public void levelUpMaximizesOnlyTheNewOffers(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.levelUpMaximizesOnlyTheNewOffers(helper);
     }
 
     @GameTest
-    public void rerollCommandReachesTheWholeTradingRange(GameTestHelper helper) {
+    public void rerollCommandReachesTheWholeTradingRange(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.rerollCommandReachesTheWholeTradingRange(helper);
     }
 
     @GameTest(maxTicks = 40)
-    public void rerollCooldownSpacesRepeatedRerolls(GameTestHelper helper) {
+    public void rerollCooldownSpacesRepeatedRerolls(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.rerollCooldownSpacesRepeatedRerolls(helper);
     }
 
     @GameTest
-    public void sneakClickOnUnrerollableVillagerOpensTrading(GameTestHelper helper) {
+    public void sneakClickOnUnrerollableVillagerOpensTrading(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.sneakClickOnUnrerollableVillagerOpensTrading(helper);
     }
 
     @GameTest
-    public void savedFiltersSkipVanillaDataFixers(GameTestHelper helper) {
+    public void savedFiltersSkipVanillaDataFixers(final GameTestHelper helper) {
         BetterVillagerTradesGameTests.savedFiltersSkipVanillaDataFixers(helper);
     }
 }

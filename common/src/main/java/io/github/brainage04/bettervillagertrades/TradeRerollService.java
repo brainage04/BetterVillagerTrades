@@ -23,7 +23,8 @@ public final class TradeRerollService {
 
     private TradeRerollService() {}
 
-    public static InteractionResult interact(Player player, Entity target, InteractionHand hand) {
+    public static InteractionResult interact(
+            final Player player, final Entity target, final InteractionHand hand) {
         if (!(target instanceof Villager villager)
                 || player.isSpectator()
                 || hand != InteractionHand.MAIN_HAND
@@ -52,14 +53,15 @@ public final class TradeRerollService {
         return InteractionResult.SUCCESS;
     }
 
-    private static void openTrading(ServerPlayer player, Villager villager, InteractionHand hand) {
+    private static void openTrading(
+            final ServerPlayer player, final Villager villager, final InteractionHand hand) {
         // NeoForge will not trade while the player is sneaking: its Villager.mobInteract returns
         // the Mob result, which opens nothing, when Player.isSecondaryUseActive is true (the
         // isSecondaryUseActive branch its patches add to Villager.mobInteract). Clearing the flag
         // for this call opens trading through vanilla's own guards and screen on both loaders. The
         // villager's interact never posts NeoForge's PlayerInteractEvent, so this cannot re-enter
         // the mod.
-        boolean sneaking = player.isShiftKeyDown();
+        final boolean sneaking = player.isShiftKeyDown();
         player.setShiftKeyDown(false);
         try {
             villager.interact(player, hand, villager.position());
@@ -68,11 +70,12 @@ public final class TradeRerollService {
         }
     }
 
-    public static int rerollTradingVillager(ServerPlayer player) {
+    public static int rerollTradingVillager(final ServerPlayer player) {
         // AbstractVillager.stillValid (AbstractVillager.java:305) keeps the trading screen open
         // out to the entity interaction range plus 4 blocks, Container.DEFAULT_DISTANCE_BUFFER.
-        double tradingRange = player.entityInteractionRange() + Container.DEFAULT_DISTANCE_BUFFER;
-        Optional<Villager> villager =
+        final double tradingRange =
+                player.entityInteractionRange() + Container.DEFAULT_DISTANCE_BUFFER;
+        final Optional<Villager> villager =
                 player
                         .level()
                         .getEntitiesOfClass(
@@ -96,42 +99,45 @@ public final class TradeRerollService {
     }
 
     private static boolean rerollUnlessCoolingDown(
-            ServerPlayer player, Villager villager, boolean announceDenial) {
+            final ServerPlayer player, final Villager villager, final boolean announceDenial) {
         if (coolingDown(player)) {
             return false;
         }
-        boolean rerolled = reroll(player, villager, announceDenial);
+        final boolean rerolled = reroll(player, villager, announceDenial);
         if (rerolled) {
             startCooldown(player);
         }
         return rerolled;
     }
 
-    private static boolean coolingDown(ServerPlayer player) {
-        Integer cooldownEnd = COOLDOWN_END_TICKS.get(player);
+    private static boolean coolingDown(final ServerPlayer player) {
+        final Integer cooldownEnd = COOLDOWN_END_TICKS.get(player);
         return cooldownEnd != null && player.level().getServer().getTickCount() < cooldownEnd;
     }
 
-    private static void startCooldown(ServerPlayer player) {
+    private static void startCooldown(final ServerPlayer player) {
         COOLDOWN_END_TICKS.put(
                 player, player.level().getServer().getTickCount() + REROLL_COOLDOWN_TICKS);
     }
 
-    private static void announceReroll(ServerPlayer player) {
+    private static void announceReroll(final ServerPlayer player) {
         player.sendSystemMessage(
                 Component.translatableWithFallback(
                         "bettervillagertrades.reroll.success", "Villager trades rerolled."));
     }
 
-    public static boolean reroll(ServerPlayer player, Villager villager, boolean announceDenial) {
-        Component denial = eligibilityFailure(player, villager);
+    public static boolean reroll(
+            final ServerPlayer player, final Villager villager, final boolean announceDenial) {
+        final Component denial = eligibilityFailure(player, villager);
         if (denial != null) {
-            if (announceDenial) player.sendSystemMessage(denial);
+            if (announceDenial) {
+                player.sendSystemMessage(denial);
+            }
             return false;
         }
 
-        MerchantOffers offers = villager.getOffers();
-        Optional<TradeFilter> protectedBy =
+        final MerchantOffers offers = villager.getOffers();
+        final Optional<TradeFilter> protectedBy =
                 PlayerTradeFilters.get(player.level().getServer()).protectedBy(player, offers);
         if (protectedBy.isPresent()) {
             if (announceDenial) {
@@ -146,11 +152,12 @@ public final class TradeRerollService {
 
         if (!(villager instanceof VillagerTradeReroller reroller)) {
             BetterVillagerTrades.LOGGER.error("Villager reroll mixin was not applied.");
-            if (announceDenial)
+            if (announceDenial) {
                 player.sendSystemMessage(
                         Component.translatableWithFallback(
                                 "bettervillagertrades.reroll.unavailable",
                                 "Trade rerolling is unavailable because the server mixin did not load."));
+            }
             return false;
         }
 
@@ -170,7 +177,8 @@ public final class TradeRerollService {
         return true;
     }
 
-    private static Component eligibilityFailure(ServerPlayer player, Villager villager) {
+    private static Component eligibilityFailure(
+            final ServerPlayer player, final Villager villager) {
         if (villager.getTradingPlayer() != null && villager.getTradingPlayer() != player) {
             return Component.translatableWithFallback(
                     "bettervillagertrades.reroll.busy",
@@ -181,7 +189,7 @@ public final class TradeRerollService {
                     "bettervillagertrades.reroll.baby",
                     "Baby villagers do not have trades to reroll.");
         }
-        VillagerData data = villager.getVillagerData();
+        final VillagerData data = villager.getVillagerData();
         if (data.level() != VillagerData.MIN_VILLAGER_LEVEL || villager.getVillagerXp() != 0) {
             return Component.translatableWithFallback(
                     "bettervillagertrades.reroll.experienced",

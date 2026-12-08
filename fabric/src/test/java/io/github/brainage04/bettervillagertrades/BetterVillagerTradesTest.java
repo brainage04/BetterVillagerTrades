@@ -33,7 +33,7 @@ class BetterVillagerTradesTest {
 
     @Test
     void registersCustomGameRulesWithEnabledDefaults() {
-        GameRules rules = new GameRules(FeatureFlags.DEFAULT_FLAGS);
+        final GameRules rules = new GameRules(FeatureFlags.DEFAULT_FLAGS);
         assertTrue(rules.get(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES));
         assertTrue(rules.get(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES));
     }
@@ -51,7 +51,7 @@ class BetterVillagerTradesTest {
 
     @Test
     void formatsProfessionIdsWithEmptyWords() {
-        ResourceKey<VillagerProfession> profession =
+        final ResourceKey<VillagerProfession> profession =
                 ResourceKey.create(
                         Registries.VILLAGER_PROFESSION, Identifier.parse("test:_odd__name"));
         assertEquals(
@@ -65,13 +65,13 @@ class BetterVillagerTradesTest {
 
     @Test
     void keepsTradeFiltersIsolatedPerPlayer() {
-        PlayerTradeFilters filters = new PlayerTradeFilters();
-        TradeFilter mendingBook =
+        final PlayerTradeFilters filters = new PlayerTradeFilters();
+        final TradeFilter mendingBook =
                 new TradeFilter(
                         BuiltInRegistries.ITEM.getKey(Items.ENCHANTED_BOOK),
                         Optional.of(BetterVillagerTrades.of("mending")));
-        UUID firstPlayer = UUID.randomUUID();
-        UUID secondPlayer = UUID.randomUUID();
+        final UUID firstPlayer = UUID.randomUUID();
+        final UUID secondPlayer = UUID.randomUUID();
 
         assertTrue(filters.add(firstPlayer, mendingBook));
         assertFalse(filters.add(firstPlayer, mendingBook));
@@ -83,21 +83,21 @@ class BetterVillagerTradesTest {
 
     @Test
     void savedFiltersRoundTripWithoutSharingPlayerLists() {
-        PlayerTradeFilters filters = new PlayerTradeFilters();
-        UUID firstPlayer = new UUID(0, 1);
-        UUID secondPlayer = new UUID(0, 2);
-        TradeFilter books =
+        final PlayerTradeFilters filters = new PlayerTradeFilters();
+        final UUID firstPlayer = new UUID(0, 1);
+        final UUID secondPlayer = new UUID(0, 2);
+        final TradeFilter books =
                 new TradeFilter(
                         BuiltInRegistries.ITEM.getKey(Items.ENCHANTED_BOOK), Optional.empty());
-        TradeFilter swords =
+        final TradeFilter swords =
                 new TradeFilter(
                         BuiltInRegistries.ITEM.getKey(Items.DIAMOND_SWORD), Optional.empty());
         filters.add(firstPlayer, books);
         filters.add(secondPlayer, swords);
 
-        var encoded =
+        final var encoded =
                 PlayerTradeFilters.TYPE.codec().encodeStart(JsonOps.INSTANCE, filters).getOrThrow();
-        PlayerTradeFilters restored =
+        final PlayerTradeFilters restored =
                 PlayerTradeFilters.TYPE.codec().parse(JsonOps.INSTANCE, encoded).getOrThrow();
         assertEquals(List.of(books), restored.get(firstPlayer));
         assertEquals(List.of(swords), restored.get(secondPlayer));
@@ -109,24 +109,24 @@ class BetterVillagerTradesTest {
 
     @Test
     void savedFiltersKeepValidPlayersWhenAnotherKeyIsMalformed() {
-        PlayerTradeFilters filters = new PlayerTradeFilters();
-        UUID validPlayer = new UUID(0, 1);
-        TradeFilter books =
+        final PlayerTradeFilters filters = new PlayerTradeFilters();
+        final UUID validPlayer = new UUID(0, 1);
+        final TradeFilter books =
                 new TradeFilter(
                         BuiltInRegistries.ITEM.getKey(Items.ENCHANTED_BOOK), Optional.empty());
         filters.add(validPlayer, books);
-        JsonObject encoded =
+        final JsonObject encoded =
                 PlayerTradeFilters.TYPE
                         .codec()
                         .encodeStart(JsonOps.INSTANCE, filters)
                         .getOrThrow()
                         .getAsJsonObject();
-        JsonObject players = encoded.getAsJsonObject("filters");
+        final JsonObject players = encoded.getAsJsonObject("filters");
         players.add("not-a-uuid", players.get(validPlayer.toString()).deepCopy());
 
         // SavedDataStorage.readSavedData keeps a partial parse result
         // (SavedDataStorage.java:93-95).
-        PlayerTradeFilters restored =
+        final PlayerTradeFilters restored =
                 PlayerTradeFilters.TYPE
                         .codec()
                         .parse(JsonOps.INSTANCE, encoded)

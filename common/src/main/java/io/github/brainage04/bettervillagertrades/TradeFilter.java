@@ -25,9 +25,9 @@ public record TradeFilter(Identifier item, Optional<Identifier> enchantment) {
                                                     .forGetter(TradeFilter::enchantment))
                                     .apply(instance, TradeFilter::new));
 
-    public static TradeFilter fromStack(ItemStack stack) {
-        Identifier item = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        Optional<Identifier> enchantment =
+    public static TradeFilter fromStack(final ItemStack stack) {
+        final Identifier item = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        final Optional<Identifier> enchantment =
                 firstEnchantment(
                                 stack.getOrDefault(
                                         DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY))
@@ -40,37 +40,37 @@ public record TradeFilter(Identifier item, Optional<Identifier> enchantment) {
         return new TradeFilter(item, enchantment);
     }
 
-    public boolean matches(ItemStack stack) {
-        if (!item.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
+    public boolean matches(final ItemStack stack) {
+        if (!this.item.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
             return false;
         }
-        return enchantment.isEmpty()
+        return this.enchantment.isEmpty()
                 || containsEnchantment(
                         stack.getOrDefault(
                                 DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY),
-                        enchantment.get())
+                        this.enchantment.get())
                 || containsEnchantment(
                         stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY),
-                        enchantment.get());
+                        this.enchantment.get());
     }
 
     public String commandArguments() {
-        return item + enchantment.map(id -> " " + id).orElse("");
+        return this.item + this.enchantment.map(id -> " " + id).orElse("");
     }
 
     public Component description() {
-        return enchantment
+        return this.enchantment
                 .<Component>map(
                         id ->
                                 Component.translatableWithFallback(
                                         "bettervillagertrades.filter.enchanted",
                                         "%s with %s",
-                                        item.toString(),
+                                        this.item.toString(),
                                         id.toString()))
-                .orElseGet(() -> Component.literal(item.toString()));
+                .orElseGet(() -> Component.literal(this.item.toString()));
     }
 
-    private static Optional<Identifier> firstEnchantment(ItemEnchantments enchantments) {
+    private static Optional<Identifier> firstEnchantment(final ItemEnchantments enchantments) {
         return enchantments.keySet().stream()
                 .map(Holder<Enchantment>::unwrapKey)
                 .flatMap(Optional::stream)
@@ -79,7 +79,8 @@ public record TradeFilter(Identifier item, Optional<Identifier> enchantment) {
                 .findFirst();
     }
 
-    private static boolean containsEnchantment(ItemEnchantments enchantments, Identifier expected) {
+    private static boolean containsEnchantment(
+            final ItemEnchantments enchantments, final Identifier expected) {
         return enchantments.keySet().stream()
                 .map(Holder<Enchantment>::unwrapKey)
                 .flatMap(Optional::stream)

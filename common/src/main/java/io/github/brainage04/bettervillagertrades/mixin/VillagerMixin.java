@@ -16,22 +16,25 @@ public abstract class VillagerMixin implements VillagerTradeReroller {
     @Shadow
     protected abstract void updateTrades(ServerLevel level);
 
-    @Unique private int betterVillagerTrades$offerCountBeforeUpdate;
+    @Unique private int bettervillagertrades$offerCountBeforeUpdate;
 
     @Inject(method = "updateTrades", at = @At("HEAD"))
-    private void betterVillagerTrades$captureOfferCount(ServerLevel level, CallbackInfo ci) {
-        betterVillagerTrades$offerCountBeforeUpdate = ((Villager) (Object) this).getOffers().size();
+    private void betterVillagerTrades$captureOfferCount(
+            final ServerLevel level, final CallbackInfo ci) {
+        this.bettervillagertrades$offerCountBeforeUpdate =
+                ((Villager) (Object) this).getOffers().size();
     }
 
     @Inject(method = "updateTrades", at = @At("TAIL"))
-    private void betterVillagerTrades$maximizeNewOffers(ServerLevel level, CallbackInfo ci) {
+    private void betterVillagerTrades$maximizeNewOffers(
+            final ServerLevel level, final CallbackInfo ci) {
         BetterVillagerTrades.maximizeNewVillagerOffers(
-                (Villager) (Object) this, level, betterVillagerTrades$offerCountBeforeUpdate);
+                (Villager) (Object) this, level, this.bettervillagertrades$offerCountBeforeUpdate);
     }
 
     @Override
-    public void betterVillagerTrades$rerollTrades(ServerLevel level) {
+    public void betterVillagerTrades$rerollTrades(final ServerLevel level) {
         ((Villager) (Object) this).getOffers().clear();
-        updateTrades(level);
+        this.updateTrades(level);
     }
 }

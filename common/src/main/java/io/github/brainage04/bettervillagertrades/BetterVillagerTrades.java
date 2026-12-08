@@ -39,52 +39,58 @@ public final class BetterVillagerTrades {
 
     private BetterVillagerTrades() {}
 
-    public static Identifier of(String path) {
+    public static Identifier of(final String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     record TradeContext(
             ResourceKey<VillagerProfession> profession, int villagerLevel, int tradeIndex) {
         private String professionName() {
-            return titleCase(profession.identifier());
+            return titleCase(this.profession.identifier());
         }
 
         private String villagerLevelName() {
-            return switch (villagerLevel) {
+            return switch (this.villagerLevel) {
                 case 1 -> "Novice";
                 case 2 -> "Apprentice";
                 case 3 -> "Journeyman";
                 case 4 -> "Expert";
                 case 5 -> "Master";
-                default -> "Level " + villagerLevel;
+                default -> "Level " + this.villagerLevel;
             };
         }
     }
 
     record EnchantmentChange(String enchantmentName, int oldLevel, int newLevel) {
         private String describe() {
-            return enchantmentName + " " + oldLevel + " -> " + enchantmentName + " " + newLevel;
+            return this.enchantmentName
+                    + " "
+                    + this.oldLevel
+                    + " -> "
+                    + this.enchantmentName
+                    + " "
+                    + this.newLevel;
         }
     }
 
     record TradeModification(MerchantOffer offer, List<EnchantmentChange> changes) {
         boolean modified() {
-            return !changes.isEmpty();
+            return !this.changes.isEmpty();
         }
     }
 
-    static TradeModification maximizeTradeOffer(MerchantOffer offer) {
+    static TradeModification maximizeTradeOffer(final MerchantOffer offer) {
         return maximizeTradeOffer(offer, true, true);
     }
 
     static TradeModification maximizeTradeOffer(
-            MerchantOffer offer, boolean maxBookTrades, boolean maxItemTrades) {
+            final MerchantOffer offer, final boolean maxBookTrades, final boolean maxItemTrades) {
         if (offer == null) {
             return new TradeModification(null, List.of());
         }
 
-        ItemStack result = offer.getResult();
-        List<EnchantmentChange> changes = new ArrayList<>();
+        final ItemStack result = offer.getResult();
+        final List<EnchantmentChange> changes = new ArrayList<>();
 
         if (maxBookTrades) {
             maximizeEnchantments(result, DataComponents.STORED_ENCHANTMENTS, changes);
@@ -96,7 +102,8 @@ public final class BetterVillagerTrades {
         return new TradeModification(offer, List.copyOf(changes));
     }
 
-    static String buildTradeModificationLog(TradeContext context, List<EnchantmentChange> changes) {
+    static String buildTradeModificationLog(
+            final TradeContext context, final List<EnchantmentChange> changes) {
         return "Modified enchants for Trade "
                 + context.tradeIndex()
                 + " with "
@@ -109,7 +116,7 @@ public final class BetterVillagerTrades {
                         .collect(Collectors.joining(", "));
     }
 
-    public static void initialize(GameRuleRegistrar gameRules) {
+    public static void initialize(final GameRuleRegistrar gameRules) {
         if (MAX_ENCHANTED_BOOK_TRADES != null) {
             return;
         }
@@ -120,20 +127,23 @@ public final class BetterVillagerTrades {
     }
 
     private static void maximizeEnchantments(
-            ItemStack stack,
-            DataComponentType<ItemEnchantments> componentType,
-            List<EnchantmentChange> changes) {
-        ItemEnchantments enchantments = stack.getOrDefault(componentType, ItemEnchantments.EMPTY);
+            final ItemStack stack,
+            final DataComponentType<ItemEnchantments> componentType,
+            final List<EnchantmentChange> changes) {
+        final ItemEnchantments enchantments =
+                stack.getOrDefault(componentType, ItemEnchantments.EMPTY);
         if (enchantments.isEmpty()) {
             return;
         }
 
-        ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(enchantments);
+        final ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(enchantments);
         boolean modified = false;
         for (Holder<Enchantment> enchantment : enchantments.keySet()) {
-            int oldLevel = enchantments.getLevel(enchantment);
-            int maxLevel = enchantment.value().getMaxLevel();
-            if (oldLevel >= maxLevel) continue;
+            final int oldLevel = enchantments.getLevel(enchantment);
+            final int maxLevel = enchantment.value().getMaxLevel();
+            if (oldLevel >= maxLevel) {
+                continue;
+            }
 
             mutable.set(enchantment, maxLevel);
             changes.add(new EnchantmentChange(enchantment.getRegisteredName(), oldLevel, maxLevel));
@@ -154,8 +164,11 @@ public final class BetterVillagerTrades {
      * items select the book rule.
      */
     public static int maxTradeLevel(
-            ItemStack stack, ServerLevel level, int rolledLevel, int maxLevel) {
-        GameRule<Boolean> rule =
+            final ItemStack stack,
+            final ServerLevel level,
+            final int rolledLevel,
+            final int maxLevel) {
+        final GameRule<Boolean> rule =
                 stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK)
                         ? MAX_ENCHANTED_BOOK_TRADES
                         : MAX_ENCHANTED_ITEM_TRADES;
@@ -163,14 +176,14 @@ public final class BetterVillagerTrades {
     }
 
     public static void maximizeNewVillagerOffers(
-            Villager villager, ServerLevel level, int firstOfferIndex) {
-        MerchantOffers offers = villager.getOffers();
-        ResourceKey<VillagerProfession> profession =
+            final Villager villager, final ServerLevel level, final int firstOfferIndex) {
+        final MerchantOffers offers = villager.getOffers();
+        final ResourceKey<VillagerProfession> profession =
                 villager.getVillagerData().profession().unwrapKey().orElse(VillagerProfession.NONE);
-        int villagerLevel = villager.getVillagerData().level();
+        final int villagerLevel = villager.getVillagerData().level();
 
         for (int i = Math.max(0, firstOfferIndex); i < offers.size(); i++) {
-            TradeModification modification =
+            final TradeModification modification =
                     maximizeTradeOffer(
                             offers.get(i),
                             level.getGameRules().get(MAX_ENCHANTED_BOOK_TRADES),
@@ -184,7 +197,7 @@ public final class BetterVillagerTrades {
         }
     }
 
-    private static String titleCase(Identifier identifier) {
+    private static String titleCase(final Identifier identifier) {
         return Arrays.stream(identifier.getPath().split("_"))
                 .filter(word -> !word.isEmpty())
                 .map(word -> word.substring(0, 1).toUpperCase(Locale.ROOT) + word.substring(1))

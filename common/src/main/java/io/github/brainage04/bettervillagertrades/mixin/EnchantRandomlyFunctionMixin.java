@@ -37,14 +37,14 @@ public abstract class EnchantRandomlyFunctionMixin {
                             target =
                                     "Lnet/minecraft/util/Mth;nextInt(Lnet/minecraft/util/RandomSource;II)I"))
     private static int betterVillagerTrades$maxTradeLevel(
-            RandomSource random,
-            int minInclusive,
-            int maxInclusive,
-            ItemStack stack,
-            Holder<Enchantment> enchantment,
-            LootContext context) {
+            final RandomSource random,
+            final int minInclusive,
+            final int maxInclusive,
+            final ItemStack stack,
+            final Holder<Enchantment> enchantment,
+            final LootContext context) {
         // Drawn even when it is replaced, so the draws after it stay those vanilla would make.
-        int level = Mth.nextInt(random, minInclusive, maxInclusive);
+        final int level = Mth.nextInt(random, minInclusive, maxInclusive);
         if (!context.hasParameter(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED)) {
             return level;
         }
