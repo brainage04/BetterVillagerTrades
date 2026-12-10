@@ -43,75 +43,76 @@ public final class PlayerTradeFilters extends SavedData {
 
     public PlayerTradeFilters() {}
 
-    private PlayerTradeFilters(Map<UUID, List<TradeFilter>> filters) {
+    private PlayerTradeFilters(final Map<UUID, List<TradeFilter>> filters) {
         filters.forEach((player, entries) -> this.filters.put(player, unique(entries)));
     }
 
-    public static PlayerTradeFilters get(MinecraftServer server) {
+    public static PlayerTradeFilters get(final MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
-    public List<TradeFilter> get(ServerPlayer player) {
-        return get(player.getUUID());
+    public List<TradeFilter> get(final ServerPlayer player) {
+        return this.get(player.getUUID());
     }
 
-    List<TradeFilter> get(UUID player) {
-        return List.copyOf(filters.getOrDefault(player, List.of()));
+    List<TradeFilter> get(final UUID player) {
+        return List.copyOf(this.filters.getOrDefault(player, List.of()));
     }
 
-    public boolean add(ServerPlayer player, TradeFilter filter) {
-        return add(player.getUUID(), filter);
+    public boolean add(final ServerPlayer player, final TradeFilter filter) {
+        return this.add(player.getUUID(), filter);
     }
 
-    boolean add(UUID player, TradeFilter filter) {
-        List<TradeFilter> playerFilters =
-                filters.computeIfAbsent(player, ignored -> new ArrayList<>());
+    boolean add(final UUID player, final TradeFilter filter) {
+        final List<TradeFilter> playerFilters =
+                this.filters.computeIfAbsent(player, ignored -> new ArrayList<>());
         if (playerFilters.contains(filter)) {
             return false;
         }
         playerFilters.add(filter);
-        setDirty();
+        this.setDirty();
         return true;
     }
 
-    public boolean remove(ServerPlayer player, TradeFilter filter) {
-        return remove(player.getUUID(), filter);
+    public boolean remove(final ServerPlayer player, final TradeFilter filter) {
+        return this.remove(player.getUUID(), filter);
     }
 
-    boolean remove(UUID player, TradeFilter filter) {
-        List<TradeFilter> playerFilters = filters.get(player);
+    boolean remove(final UUID player, final TradeFilter filter) {
+        final List<TradeFilter> playerFilters = this.filters.get(player);
         if (playerFilters == null || !playerFilters.remove(filter)) {
             return false;
         }
         if (playerFilters.isEmpty()) {
-            filters.remove(player);
+            this.filters.remove(player);
         }
-        setDirty();
+        this.setDirty();
         return true;
     }
 
-    public boolean toggle(ServerPlayer player, TradeFilter filter) {
-        return remove(player, filter) ? false : add(player, filter);
+    public boolean toggle(final ServerPlayer player, final TradeFilter filter) {
+        return this.remove(player, filter) ? false : this.add(player, filter);
     }
 
-    public boolean clear(ServerPlayer player) {
-        return clear(player.getUUID());
+    public boolean clear(final ServerPlayer player) {
+        return this.clear(player.getUUID());
     }
 
-    boolean clear(UUID player) {
-        if (filters.remove(player) == null) {
+    boolean clear(final UUID player) {
+        if (this.filters.remove(player) == null) {
             return false;
         }
-        setDirty();
+        this.setDirty();
         return true;
     }
 
-    public Optional<TradeFilter> protectedBy(ServerPlayer player, MerchantOffers offers) {
-        return protectedBy(player.getUUID(), offers);
+    public Optional<TradeFilter> protectedBy(
+            final ServerPlayer player, final MerchantOffers offers) {
+        return this.protectedBy(player.getUUID(), offers);
     }
 
-    Optional<TradeFilter> protectedBy(UUID player, MerchantOffers offers) {
-        for (TradeFilter filter : get(player)) {
+    Optional<TradeFilter> protectedBy(final UUID player, final MerchantOffers offers) {
+        for (TradeFilter filter : this.get(player)) {
             if (offers.stream().anyMatch(offer -> filter.matches(offer.getResult()))) {
                 return Optional.of(filter);
             }
@@ -120,12 +121,12 @@ public final class PlayerTradeFilters extends SavedData {
     }
 
     private Map<UUID, List<TradeFilter>> snapshot() {
-        Map<UUID, List<TradeFilter>> copy = new HashMap<>();
-        filters.forEach((player, entries) -> copy.put(player, List.copyOf(entries)));
+        final Map<UUID, List<TradeFilter>> copy = new HashMap<>();
+        this.filters.forEach((player, entries) -> copy.put(player, List.copyOf(entries)));
         return Map.copyOf(copy);
     }
 
-    private static List<TradeFilter> unique(List<TradeFilter> entries) {
+    private static List<TradeFilter> unique(final List<TradeFilter> entries) {
         return new ArrayList<>(new LinkedHashSet<>(entries));
     }
 }

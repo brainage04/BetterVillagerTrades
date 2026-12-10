@@ -61,20 +61,20 @@ import net.minecraft.world.phys.Vec3;
 public final class BetterVillagerTradesGameTests {
     private BetterVillagerTradesGameTests() {}
 
-    public static void generatedVillagerTradesAreMaxed(GameTestHelper helper) {
+    public static void generatedVillagerTradesAreMaxed(final GameTestHelper helper) {
         helper.runAtTickTime(
                 1,
                 () -> {
-                    ServerLevel level = helper.getLevel();
+                    final ServerLevel level = helper.getLevel();
 
-                    boolean foundBookTrade =
+                    final boolean foundBookTrade =
                             generatedTradesHaveOnlyMaxedEnchantments(
                                     helper,
                                     level,
                                     VillagerProfession.LIBRARIAN,
                                     1,
                                     DataComponents.STORED_ENCHANTMENTS);
-                    boolean foundItemTrade =
+                    final boolean foundItemTrade =
                             generatedTradesHaveOnlyMaxedEnchantments(
                                     helper,
                                     level,
@@ -90,23 +90,26 @@ public final class BetterVillagerTradesGameTests {
                 });
     }
 
-    public static void gamerulesIndependentlyControlBookAndItemTradeOutputs(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        var enchantmentRegistry = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        Holder<Enchantment> sharpness =
+    public static void gamerulesIndependentlyControlBookAndItemTradeOutputs(
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var enchantmentRegistry =
+                level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        final Holder<Enchantment> sharpness =
                 enchantmentRegistry.wrapAsHolder(
                         enchantmentRegistry.getValueOrThrow(Enchantments.SHARPNESS));
 
-        ItemStack book =
+        final ItemStack book =
                 enchantedStack(
                         new ItemStack(Items.ENCHANTED_BOOK),
                         DataComponents.STORED_ENCHANTMENTS,
                         sharpness);
-        ItemStack sword =
+        final ItemStack sword =
                 enchantedStack(
                         new ItemStack(Items.DIAMOND_SWORD), DataComponents.ENCHANTMENTS, sharpness);
-        MerchantOffer bookOffer = new MerchantOffer(new ItemCost(Items.EMERALD), book, 1, 1, 0.0F);
-        MerchantOffer swordOffer =
+        final MerchantOffer bookOffer =
+                new MerchantOffer(new ItemCost(Items.EMERALD), book, 1, 1, 0.0F);
+        final MerchantOffer swordOffer =
                 new MerchantOffer(new ItemCost(Items.EMERALD), sword, 1, 1, 0.0F);
 
         BetterVillagerTrades.maximizeTradeOffer(bookOffer, false, true);
@@ -129,8 +132,8 @@ public final class BetterVillagerTradesGameTests {
                         == sharpness.value().getMaxLevel(),
                 "The item gamerule must maximize enchanted items when enabled");
 
-        int aboveMaximum = sharpness.value().getMaxLevel() + 5;
-        MerchantOffer overMaxBookOffer =
+        final int aboveMaximum = sharpness.value().getMaxLevel() + 5;
+        final MerchantOffer overMaxBookOffer =
                 new MerchantOffer(
                         new ItemCost(Items.EMERALD),
                         enchantedStack(
@@ -141,7 +144,7 @@ public final class BetterVillagerTradesGameTests {
                         1,
                         1,
                         0.0F);
-        MerchantOffer overMaxSwordOffer =
+        final MerchantOffer overMaxSwordOffer =
                 new MerchantOffer(
                         new ItemCost(Items.EMERALD),
                         enchantedStack(
@@ -169,18 +172,19 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void bookTradePriceFollowsTheMaxLevelFormula(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Holder<Enchantment> sharpness =
+    public static void bookTradePriceFollowsTheMaxLevelFormula(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Holder<Enchantment> sharpness =
                 level.registryAccess()
                         .lookupOrThrow(Registries.ENCHANTMENT)
                         .getOrThrow(Enchantments.SHARPNESS);
-        int maxLevel = sharpness.value().getMaxLevel();
-        Villager villager = createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
-        TradePriceRandom random =
+        final int maxLevel = sharpness.value().getMaxLevel();
+        final Villager villager =
+                createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
+        final TradePriceRandom random =
                 new TradePriceRandom(
                         sharpness.value().getMaxLevel() - sharpness.value().getMinLevel() + 1);
-        LootContext context =
+        final LootContext context =
                 new LootContext.Builder(
                                 new LootParams.Builder(level)
                                         .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
@@ -191,13 +195,13 @@ public final class BetterVillagerTradesGameTests {
                                         .create(LootContextParamSets.VILLAGER_TRADE))
                         .withOptionalRandomSource(random)
                         .create(java.util.Optional.empty());
-        LootItemFunction function =
+        final LootItemFunction function =
                 EnchantRandomlyFunction.randomEnchantment()
                         .withEnchantment(sharpness)
                         .includeAdditionalCostComponent()
                         .build();
 
-        ItemStack book = function.apply(new ItemStack(Items.BOOK), context);
+        final ItemStack book = function.apply(new ItemStack(Items.BOOK), context);
 
         helper.assertTrue(
                 book.is(Items.ENCHANTED_BOOK),
@@ -216,47 +220,47 @@ public final class BetterVillagerTradesGameTests {
                         == 2 + random.lastDraw + 3 * maxLevel,
                 "The emerald price must follow vanilla's formula 2 + draw + 3 * level at the"
                         + " maximum level");
-        TradePriceRandom lootRandom =
+        final TradePriceRandom lootRandom =
                 new TradePriceRandom(
                         sharpness.value().getMaxLevel() - sharpness.value().getMinLevel() + 1);
-        LootContext lootContext =
+        final LootContext lootContext =
                 new LootContext.Builder(
                                 new LootParams.Builder(level)
                                         .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                                         .create(LootContextParamSets.CHEST))
                         .withOptionalRandomSource(lootRandom)
                         .create(java.util.Optional.empty());
-        ItemStack lootBook = function.apply(new ItemStack(Items.BOOK), lootContext);
+        final ItemStack lootBook = function.apply(new ItemStack(Items.BOOK), lootContext);
         helper.assertTrue(
                 enchantmentLevel(lootBook, DataComponents.STORED_ENCHANTMENTS, sharpness)
                         == sharpness.value().getMinLevel(),
                 "Loot outside a villager trade must keep the level vanilla rolled, "
                         + sharpness.value().getMinLevel());
-        var rules = level.getGameRules();
-        boolean oldBooks = rules.get(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES);
+        final var rules = level.getGameRules();
+        final boolean oldBooks = rules.get(BetterVillagerTrades.maxEnchantedBookTrades);
         try {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, false, level.getServer());
-            ItemStack unmaxedBook = function.apply(new ItemStack(Items.BOOK), context);
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, false, level.getServer());
+            final ItemStack unmaxedBook = function.apply(new ItemStack(Items.BOOK), context);
             helper.assertTrue(
                     enchantmentLevel(unmaxedBook, DataComponents.STORED_ENCHANTMENTS, sharpness)
                             == sharpness.value().getMinLevel(),
                     "With the book rule off, a trade must keep the level vanilla rolled, "
                             + sharpness.value().getMinLevel());
         } finally {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, oldBooks, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, oldBooks, level.getServer());
         }
         helper.succeed();
     }
 
-    public static void generatedBookTradePricesUseTheMaxLevel(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        HolderSet<Enchantment> doubleTradePrice =
+    public static void generatedBookTradePricesUseTheMaxLevel(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final HolderSet<Enchantment> doubleTradePrice =
                 level.registryAccess()
                         .lookupOrThrow(Registries.ENCHANTMENT)
                         .getOrThrow(EnchantmentTags.DOUBLE_TRADE_PRICE);
         boolean foundBook = false;
         for (int i = 0; i < 20; i++) {
-            Villager villager =
+            final Villager villager =
                     createVillager(
                             helper,
                             level,
@@ -266,19 +270,21 @@ public final class BetterVillagerTradesGameTests {
                             2,
                             1 + (i / 5));
             for (MerchantOffer offer : villager.getOffers()) {
-                ItemEnchantments stored =
+                final ItemEnchantments stored =
                         offer.getResult()
                                 .getOrDefault(
                                         DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-                if (stored.isEmpty()) continue;
+                if (stored.isEmpty()) {
+                    continue;
+                }
                 foundBook = true;
                 for (Holder<Enchantment> enchantment : stored.keySet()) {
                     // EnchantRandomlyFunction.java:98 draws 2 + [0, 5 + level * 10) + 3 * level per
                     // enchantment, VillagerTrade.java:114-119 doubles it for the trade's
                     // double_trade_price enchantments, and TradeCost.toItemCost clamps the count to
                     // the item's stack size (TradeCost.java:34-37).
-                    int multiplier = doubleTradePrice.contains(enchantment) ? 2 : 1;
-                    int minimum =
+                    final int multiplier = doubleTradePrice.contains(enchantment) ? 2 : 1;
+                    final int minimum =
                             Math.min(64, multiplier * (3 * enchantment.value().getMaxLevel() + 2));
                     helper.assertTrue(
                             offer.getBaseCostA().count() >= minimum,
@@ -295,29 +301,30 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void rerollsUntradedVillagersWithoutProtectedOffers(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void rerollsUntradedVillagersWithoutProtectedOffers(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         try (GameTestPlayer fixture = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = fixture.player();
-            var enchantmentRegistry = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-            Holder<Enchantment> mending =
+            final ServerPlayer player = fixture.player();
+            final var enchantmentRegistry =
+                    level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            final Holder<Enchantment> mending =
                     enchantmentRegistry.wrapAsHolder(
                             enchantmentRegistry.getValueOrThrow(Enchantments.MENDING));
-            ItemStack mendingBook =
+            final ItemStack mendingBook =
                     enchantedStack(
                             new ItemStack(Items.ENCHANTED_BOOK),
                             DataComponents.STORED_ENCHANTMENTS,
                             mending);
-            TradeFilter filter = TradeFilter.fromStack(mendingBook);
-            MerchantOffer protectedOffer =
+            final TradeFilter filter = TradeFilter.fromStack(mendingBook);
+            final MerchantOffer protectedOffer =
                     new MerchantOffer(new ItemCost(Items.EMERALD), mendingBook, 1, 1, 0.0F);
-            MerchantOffers originalOffers = new MerchantOffers();
+            final MerchantOffers originalOffers = new MerchantOffers();
             originalOffers.add(protectedOffer);
-            Villager villager =
+            final Villager villager =
                     createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
             villager.setOffers(originalOffers);
 
-            PlayerTradeFilters filters = PlayerTradeFilters.get(level.getServer());
+            final PlayerTradeFilters filters = PlayerTradeFilters.get(level.getServer());
             filters.clear(player);
             filters.add(player, filter);
             helper.assertTrue(
@@ -356,7 +363,8 @@ public final class BetterVillagerTradesGameTests {
             helper.assertTrue(
                     !TradeRerollService.reroll(player, villager, false),
                     "A villager with a used trade must be locked against rerolls");
-            Villager nitwit = createVillager(helper, level, VillagerProfession.NITWIT, 1, 3, 2, 2);
+            final Villager nitwit =
+                    createVillager(helper, level, VillagerProfession.NITWIT, 1, 3, 2, 2);
             helper.assertTrue(
                     !TradeRerollService.reroll(player, nitwit, false),
                     "Nitwits cannot acquire a profession and must not report a successful reroll");
@@ -366,13 +374,13 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void rerollRecalculatesOpenMerchantResult(GameTestHelper helper) {
+    public static void rerollRecalculatesOpenMerchantResult(final GameTestHelper helper) {
         try (GameTestPlayer fixture = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = fixture.player();
-            Villager villager =
+            final ServerPlayer player = fixture.player();
+            final Villager villager =
                     createVillager(
                             helper, helper.getLevel(), VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
-            MerchantOffers offers = new MerchantOffers();
+            final MerchantOffers offers = new MerchantOffers();
             offers.add(
                     new MerchantOffer(
                             new ItemCost(Items.EMERALD),
@@ -391,8 +399,8 @@ public final class BetterVillagerTradesGameTests {
                             0));
             villager.setOffers(offers);
             villager.setTradingPlayer(player);
-            var previousMenu = player.containerMenu;
-            var menu =
+            final var previousMenu = player.containerMenu;
+            final var menu =
                     new net.minecraft.world.inventory.MerchantMenu(
                             1, player.getInventory(), villager);
             player.containerMenu = menu;
@@ -418,7 +426,7 @@ public final class BetterVillagerTradesGameTests {
                         "Recalculation must preserve the second payment");
                 // Equal-cost offers expose the retained selection without depending on randomized
                 // reroll outputs.
-                MerchantOffers selectionProbe = new MerchantOffers();
+                final MerchantOffers selectionProbe = new MerchantOffers();
                 selectionProbe.add(
                         new MerchantOffer(
                                 new ItemCost(Items.EMERALD),
@@ -448,12 +456,13 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void filterCommandsValidateAndIsolatePlayers(GameTestHelper helper) {
+    public static void filterCommandsValidateAndIsolatePlayers(final GameTestHelper helper) {
         try (GameTestPlayer playerFixture = GameTestPlayer.mock(helper);
                 GameTestPlayer otherFixture = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = playerFixture.player();
-            ServerPlayer other = otherFixture.player();
-            PlayerTradeFilters filters = PlayerTradeFilters.get(helper.getLevel().getServer());
+            final ServerPlayer player = playerFixture.player();
+            final ServerPlayer other = otherFixture.player();
+            final PlayerTradeFilters filters =
+                    PlayerTradeFilters.get(helper.getLevel().getServer());
             try {
                 helper.assertTrue(
                         command(player, "filter list") == 0, "New players have no filters");
@@ -508,15 +517,15 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void rejectsIneligibleVillagersAndPreservesEmeralds(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void rejectsIneligibleVillagersAndPreservesEmeralds(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         try (GameTestPlayer playerFixture = GameTestPlayer.mock(helper);
                 GameTestPlayer otherFixture = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = playerFixture.player();
-            ServerPlayer other = otherFixture.player();
-            Villager villager =
+            final ServerPlayer player = playerFixture.player();
+            final ServerPlayer other = otherFixture.player();
+            final Villager villager =
                     createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
-            MerchantOffers offers = new MerchantOffers();
+            final MerchantOffers offers = new MerchantOffers();
             offers.add(
                     new MerchantOffer(
                             new ItemCost(Items.EMERALD), new ItemStack(Items.PAPER), 1, 1, 0));
@@ -578,10 +587,10 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void spectatorsCannotReroll(GameTestHelper helper) {
+    public static void spectatorsCannotReroll(final GameTestHelper helper) {
         try (GameTestPlayer fixture = GameTestPlayer.mock(helper, GameType.SPECTATOR)) {
-            ServerPlayer player = fixture.player();
-            Villager villager =
+            final ServerPlayer player = fixture.player();
+            final Villager villager =
                     createVillager(
                             helper, helper.getLevel(), VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
             villager.setOffers(paperOffer());
@@ -596,10 +605,10 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void offHandEmeraldsPassThrough(GameTestHelper helper) {
+    public static void offHandEmeraldsPassThrough(final GameTestHelper helper) {
         try (GameTestPlayer fixture = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = fixture.player();
-            Villager villager =
+            final ServerPlayer player = fixture.player();
+            final Villager villager =
                     createVillager(
                             helper, helper.getLevel(), VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
             villager.setOffers(paperOffer());
@@ -618,12 +627,12 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void professionsWithoutNoviceTradesAreRejected(GameTestHelper helper) {
+    public static void professionsWithoutNoviceTradesAreRejected(final GameTestHelper helper) {
         try (GameTestPlayer fixture = GameTestPlayer.mock(helper)) {
-            Villager villager =
+            final Villager villager =
                     createVillager(
                             helper, helper.getLevel(), VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
-            VillagerData librarian = villager.getVillagerData();
+            final VillagerData librarian = villager.getVillagerData();
             // Restored before the tick ends: VillagerData.STREAM_CODEC sends the profession as a
             // registry id (VillagerData.java:39), which these unregistered holders do not have.
             try {
@@ -635,7 +644,7 @@ public final class BetterVillagerTradesGameTests {
                         deniedWith(fixture, villager, "bettervillagertrades.reroll.no_profession"),
                         "Professions without novice trades must be rejected");
 
-                Int2ObjectMap<ResourceKey<TradeSet>> noviceAndMaster =
+                final Int2ObjectMap<ResourceKey<TradeSet>> noviceAndMaster =
                         Int2ObjectMap.ofEntries(
                                 Int2ObjectMap.entry(
                                         VillagerData.MIN_VILLAGER_LEVEL,
@@ -660,20 +669,21 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void filtersMatchBothEnchantmentComponents(GameTestHelper helper) {
-        var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        Holder<Enchantment> mending = registry.getOrThrow(Enchantments.MENDING);
-        Holder<Enchantment> sharpness = registry.getOrThrow(Enchantments.SHARPNESS);
-        ItemStack book =
+    public static void filtersMatchBothEnchantmentComponents(final GameTestHelper helper) {
+        final var registry =
+                helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        final Holder<Enchantment> mending = registry.getOrThrow(Enchantments.MENDING);
+        final Holder<Enchantment> sharpness = registry.getOrThrow(Enchantments.SHARPNESS);
+        final ItemStack book =
                 enchantedStack(
                         new ItemStack(Items.ENCHANTED_BOOK),
                         DataComponents.STORED_ENCHANTMENTS,
                         mending);
-        ItemStack sword =
+        final ItemStack sword =
                 enchantedStack(
                         new ItemStack(Items.DIAMOND_SWORD), DataComponents.ENCHANTMENTS, mending);
-        TradeFilter bookFilter = TradeFilter.fromStack(book);
-        TradeFilter swordFilter = TradeFilter.fromStack(sword);
+        final TradeFilter bookFilter = TradeFilter.fromStack(book);
+        final TradeFilter swordFilter = TradeFilter.fromStack(sword);
         helper.assertTrue(bookFilter.matches(book), "Stored enchantments must match");
         helper.assertTrue(swordFilter.matches(sword), "Regular enchantments must match");
         helper.assertTrue(
@@ -688,7 +698,8 @@ public final class BetterVillagerTradesGameTests {
         helper.assertTrue(
                 !swordFilter.matches(new ItemStack(Items.DIAMOND_SWORD)),
                 "Missing enchantments must not match");
-        TradeFilter allSwords = new TradeFilter(swordFilter.item(), java.util.Optional.empty());
+        final TradeFilter allSwords =
+                new TradeFilter(swordFilter.item(), java.util.Optional.empty());
         helper.assertTrue(
                 allSwords.matches(new ItemStack(Items.DIAMOND_SWORD)),
                 "Item-only filters must match unenchanted outputs");
@@ -703,36 +714,33 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void registeredGamerulesControlOnlyNewOffers(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        var rules = level.getGameRules();
-        boolean oldBooks = rules.get(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES);
-        boolean oldItems = rules.get(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES);
-        Holder<Enchantment> sharpness =
+    public static void registeredGamerulesControlOnlyNewOffers(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var rules = level.getGameRules();
+        final boolean oldBooks = rules.get(BetterVillagerTrades.maxEnchantedBookTrades);
+        final boolean oldItems = rules.get(BetterVillagerTrades.maxEnchantedItemTrades);
+        final Holder<Enchantment> sharpness =
                 level.registryAccess()
                         .lookupOrThrow(Registries.ENCHANTMENT)
                         .getOrThrow(Enchantments.SHARPNESS);
         helper.assertTrue(
-                BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES.defaultValue()
+                BetterVillagerTrades.maxEnchantedBookTrades.defaultValue()
                         == BetterVillagerTrades.BOOK_TRADES_RULE.defaultValue(),
                 "The registered book rule must default to the shared default");
         helper.assertTrue(
-                BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES.defaultValue()
+                BetterVillagerTrades.maxEnchantedItemTrades.defaultValue()
                         == BetterVillagerTrades.ITEM_TRADES_RULE.defaultValue(),
                 "The registered item rule must default to the shared default");
-        Villager villager = createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
+        final Villager villager =
+                createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
         try {
             for (boolean books : new boolean[] {false, true}) {
                 for (boolean items : new boolean[] {false, true}) {
                     rules.set(
-                            BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES,
-                            books,
-                            level.getServer());
+                            BetterVillagerTrades.maxEnchantedBookTrades, books, level.getServer());
                     rules.set(
-                            BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES,
-                            items,
-                            level.getServer());
-                    MerchantOffers offers = new MerchantOffers();
+                            BetterVillagerTrades.maxEnchantedItemTrades, items, level.getServer());
+                    final MerchantOffers offers = new MerchantOffers();
                     offers.add(
                             new MerchantOffer(
                                     new ItemCost(Items.EMERALD),
@@ -786,27 +794,27 @@ public final class BetterVillagerTradesGameTests {
                 }
             }
         } finally {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, oldBooks, level.getServer());
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES, oldItems, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, oldBooks, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedItemTrades, oldItems, level.getServer());
         }
         helper.succeed();
     }
 
-    public static void levelUpMaximizesOnlyTheNewOffers(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        var rules = level.getGameRules();
-        boolean oldBooks = rules.get(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES);
-        boolean oldItems = rules.get(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES);
-        Holder<Enchantment> sharpness =
+    public static void levelUpMaximizesOnlyTheNewOffers(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var rules = level.getGameRules();
+        final boolean oldBooks = rules.get(BetterVillagerTrades.maxEnchantedBookTrades);
+        final boolean oldItems = rules.get(BetterVillagerTrades.maxEnchantedItemTrades);
+        final Holder<Enchantment> sharpness =
                 level.registryAccess()
                         .lookupOrThrow(Registries.ENCHANTMENT)
                         .getOrThrow(Enchantments.SHARPNESS);
         try {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, true, level.getServer());
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES, true, level.getServer());
-            Villager villager =
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, true, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedItemTrades, true, level.getServer());
+            final Villager villager =
                     createVillager(helper, level, VillagerProfession.WEAPONSMITH, 4, 2, 2, 2);
-            MerchantOffer oldOffer =
+            final MerchantOffer oldOffer =
                     new MerchantOffer(
                             new ItemCost(Items.EMERALD),
                             enchantedStack(
@@ -816,7 +824,7 @@ public final class BetterVillagerTradesGameTests {
                             1,
                             VillagerData.getMaxXpPerLevel(4),
                             0.0F);
-            MerchantOffers offers = new MerchantOffers();
+            final MerchantOffers offers = new MerchantOffers();
             offers.add(oldOffer);
             villager.setOffers(offers);
 
@@ -830,7 +838,7 @@ public final class BetterVillagerTradesGameTests {
                     "Offers from before the level-up must keep their enchantment levels");
             boolean foundNewEnchantedOffer = false;
             for (int i = 1; i < offers.size(); i++) {
-                ItemEnchantments enchantments =
+                final ItemEnchantments enchantments =
                         offers.get(i)
                                 .getResult()
                                 .getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
@@ -845,21 +853,21 @@ public final class BetterVillagerTradesGameTests {
                     foundNewEnchantedOffer,
                     "The master weaponsmith level-up must add an enchanted offer");
         } finally {
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_BOOK_TRADES, oldBooks, level.getServer());
-            rules.set(BetterVillagerTrades.MAX_ENCHANTED_ITEM_TRADES, oldItems, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedBookTrades, oldBooks, level.getServer());
+            rules.set(BetterVillagerTrades.maxEnchantedItemTrades, oldItems, level.getServer());
         }
         helper.succeed();
     }
 
-    public static void rerollCommandReachesTheWholeTradingRange(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void rerollCommandReachesTheWholeTradingRange(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         try (GameTestPlayer fixture = GameTestPlayer.mock(helper, GameType.SURVIVAL)) {
-            ServerPlayer player = fixture.moveTo(helper, new BlockPos(1, 1, 1)).player();
+            final ServerPlayer player = fixture.moveTo(helper, new BlockPos(1, 1, 1)).player();
             player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE).setBaseValue(6.0);
-            double tradingRange =
+            final double tradingRange =
                     player.entityInteractionRange() + Container.DEFAULT_DISTANCE_BUFFER;
 
-            Villager beyondRange =
+            final Villager beyondRange =
                     createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
             try {
                 beyondRange.snapTo(
@@ -875,7 +883,7 @@ public final class BetterVillagerTradesGameTests {
                 beyondRange.discard();
             }
 
-            Villager withinRange =
+            final Villager withinRange =
                     createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
             try {
                 withinRange.snapTo(player.getX(), player.getY() + 10.0, player.getZ());
@@ -898,15 +906,15 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void rerollCooldownSpacesRepeatedRerolls(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        GameTestPlayer fixture = GameTestPlayer.mock(helper);
+    public static void rerollCooldownSpacesRepeatedRerolls(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final GameTestPlayer fixture = GameTestPlayer.mock(helper);
         boolean closedLater = false;
         try {
-            ServerPlayer player = fixture.moveTo(helper, new BlockPos(1, 1, 2)).player();
+            final ServerPlayer player = fixture.moveTo(helper, new BlockPos(1, 1, 2)).player();
             player.setShiftKeyDown(true);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.EMERALD));
-            Villager villager =
+            final Villager villager =
                     createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 2, 2, 2);
             villager.setOffers(paperOffer());
             helper.assertTrue(
@@ -955,18 +963,20 @@ public final class BetterVillagerTradesGameTests {
                     });
             closedLater = true;
         } finally {
-            if (!closedLater) fixture.close();
+            if (!closedLater) {
+                fixture.close();
+            }
         }
     }
 
-    public static void sneakClickOnUnrerollableVillagerOpensTrading(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void sneakClickOnUnrerollableVillagerOpensTrading(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         try (GameTestPlayer fixture = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = fixture.moveTo(helper, new BlockPos(1, 1, 2)).player();
+            final ServerPlayer player = fixture.moveTo(helper, new BlockPos(1, 1, 2)).player();
             player.setShiftKeyDown(true);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.EMERALD));
 
-            Villager experienced =
+            final Villager experienced =
                     createVillager(helper, level, VillagerProfession.LIBRARIAN, 2, 2, 1, 2);
             experienced.setOffers(paperOffer());
             fixture.clearMessages();
@@ -986,10 +996,10 @@ public final class BetterVillagerTradesGameTests {
                     "Normal trading must show the merchant menu");
             player.closeContainer();
 
-            Villager filteredOffers =
+            final Villager filteredOffers =
                     createVillager(helper, level, VillagerProfession.LIBRARIAN, 1, 3, 1, 2);
             filteredOffers.setOffers(paperOffer());
-            PlayerTradeFilters filters = PlayerTradeFilters.get(level.getServer());
+            final PlayerTradeFilters filters = PlayerTradeFilters.get(level.getServer());
             try {
                 filters.add(player, TradeFilter.fromStack(new ItemStack(Items.PAPER)));
                 fixture.clearMessages();
@@ -1013,18 +1023,18 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    public static void savedFiltersSkipVanillaDataFixers(GameTestHelper helper) {
-        CompoundTag filters = new CompoundTag();
+    public static void savedFiltersSkipVanillaDataFixers(final GameTestHelper helper) {
+        final CompoundTag filters = new CompoundTag();
         filters.put(UUID.randomUUID().toString(), new ListTag());
-        CompoundTag data = new CompoundTag();
+        final CompoundTag data = new CompoundTag();
         data.put("filters", filters);
-        CompoundTag saved = new CompoundTag();
+        final CompoundTag saved = new CompoundTag();
         saved.put("data", data);
         Path file = null;
         try {
             file = Files.createTempFile("bettervillagertrades-filters", ".dat");
             NbtIo.writeCompressed(saved, file);
-            CompoundTag read =
+            final CompoundTag read =
                     helper.getLevel()
                             .getDataStorage()
                             .readTagFromDisk(
@@ -1041,7 +1051,7 @@ public final class BetterVillagerTradesGameTests {
         helper.succeed();
     }
 
-    private static int command(ServerPlayer player, String command) {
+    private static int command(final ServerPlayer player, final String command) {
         try {
             return player.level()
                     .getServer()
@@ -1057,18 +1067,18 @@ public final class BetterVillagerTradesGameTests {
     }
 
     private static ItemStack enchantedStack(
-            ItemStack stack,
-            DataComponentType<ItemEnchantments> componentType,
-            Holder<Enchantment> enchantment) {
+            final ItemStack stack,
+            final DataComponentType<ItemEnchantments> componentType,
+            final Holder<Enchantment> enchantment) {
         return enchantedStack(stack, componentType, enchantment, 1);
     }
 
     private static ItemStack enchantedStack(
-            ItemStack stack,
-            DataComponentType<ItemEnchantments> componentType,
-            Holder<Enchantment> enchantment,
-            int enchantmentLevel) {
-        ItemEnchantments.Mutable enchantments =
+            final ItemStack stack,
+            final DataComponentType<ItemEnchantments> componentType,
+            final Holder<Enchantment> enchantment,
+            final int enchantmentLevel) {
+        final ItemEnchantments.Mutable enchantments =
                 new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         enchantments.set(enchantment, enchantmentLevel);
         stack.set(componentType, enchantments.toImmutable());
@@ -1076,19 +1086,21 @@ public final class BetterVillagerTradesGameTests {
     }
 
     private static MerchantOffers paperOffer() {
-        MerchantOffers offers = new MerchantOffers();
+        final MerchantOffers offers = new MerchantOffers();
         offers.add(
                 new MerchantOffer(
                         new ItemCost(Items.EMERALD), new ItemStack(Items.PAPER), 1, 1, 0));
         return offers;
     }
 
-    private static boolean offersPaper(Villager villager) {
+    private static boolean offersPaper(final Villager villager) {
         return villager.getOffers().stream().anyMatch(offer -> offer.getResult().is(Items.PAPER));
     }
 
     private static Holder<VillagerProfession> unregisteredProfession(
-            GameTestHelper helper, String name, Int2ObjectMap<ResourceKey<TradeSet>> trades) {
+            final GameTestHelper helper,
+            final String name,
+            final Int2ObjectMap<ResourceKey<TradeSet>> trades) {
         return new UnregisteredProfession(
                 helper.getLevel().registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION),
                 ResourceKey.create(Registries.VILLAGER_PROFESSION, BetterVillagerTrades.of(name)),
@@ -1102,13 +1114,14 @@ public final class BetterVillagerTradesGameTests {
                         trades));
     }
 
-    private static boolean deniedWith(GameTestPlayer fixture, Villager villager, String key) {
+    private static boolean deniedWith(
+            final GameTestPlayer fixture, final Villager villager, final String key) {
         fixture.clearMessages();
         return !TradeRerollService.reroll(fixture.player(), villager, true)
                 && toldWith(fixture, key);
     }
 
-    private static boolean toldWith(GameTestPlayer fixture, String key) {
+    private static boolean toldWith(final GameTestPlayer fixture, final String key) {
         return fixture.messages().stream()
                 .anyMatch(
                         message ->
@@ -1116,8 +1129,10 @@ public final class BetterVillagerTradesGameTests {
                                         && contents.getKey().equals(key));
     }
 
-    private static void deleteIfPresent(Path file) {
-        if (file == null) return;
+    private static void deleteIfPresent(final Path file) {
+        if (file == null) {
+            return;
+        }
         try {
             Files.deleteIfExists(file);
         } catch (IOException exception) {
@@ -1126,9 +1141,9 @@ public final class BetterVillagerTradesGameTests {
     }
 
     private static int enchantmentLevel(
-            ItemStack stack,
-            DataComponentType<ItemEnchantments> componentType,
-            Holder<Enchantment> enchantment) {
+            final ItemStack stack,
+            final DataComponentType<ItemEnchantments> componentType,
+            final Holder<Enchantment> enchantment) {
         return stack.getOrDefault(componentType, ItemEnchantments.EMPTY).getLevel(enchantment);
     }
 
@@ -1142,81 +1157,81 @@ public final class BetterVillagerTradesGameTests {
         int lastBound = -1;
         int lastDraw = -1;
 
-        private TradePriceRandom(int levelSpan) {
+        private TradePriceRandom(final int levelSpan) {
             this.levelSpan = levelSpan;
         }
 
         @Override
-        public int nextInt(int bound) {
-            lastBound = bound;
-            lastDraw = bound == levelSpan ? 0 : delegate.nextInt(bound);
-            return lastDraw;
+        public int nextInt(final int bound) {
+            this.lastBound = bound;
+            this.lastDraw = bound == this.levelSpan ? 0 : this.delegate.nextInt(bound);
+            return this.lastDraw;
         }
 
         @Override
         public RandomSource fork() {
-            return delegate.fork();
+            return this.delegate.fork();
         }
 
         @Override
         public PositionalRandomFactory forkPositional() {
-            return delegate.forkPositional();
+            return this.delegate.forkPositional();
         }
 
         @Override
-        public void setSeed(long seed) {
-            delegate.setSeed(seed);
+        public void setSeed(final long seed) {
+            this.delegate.setSeed(seed);
         }
 
         @Override
         public int nextInt() {
-            return delegate.nextInt();
+            return this.delegate.nextInt();
         }
 
         @Override
         public long nextLong() {
-            return delegate.nextLong();
+            return this.delegate.nextLong();
         }
 
         @Override
         public boolean nextBoolean() {
-            return delegate.nextBoolean();
+            return this.delegate.nextBoolean();
         }
 
         @Override
         public float nextFloat() {
-            return delegate.nextFloat();
+            return this.delegate.nextFloat();
         }
 
         @Override
         public double nextDouble() {
-            return delegate.nextDouble();
+            return this.delegate.nextDouble();
         }
 
         @Override
         public double nextGaussian() {
-            return delegate.nextGaussian();
+            return this.delegate.nextGaussian();
         }
     }
 
     private static int enchantmentLevel(
-            MerchantOffer offer,
-            DataComponentType<ItemEnchantments> componentType,
-            Holder<Enchantment> enchantment) {
+            final MerchantOffer offer,
+            final DataComponentType<ItemEnchantments> componentType,
+            final Holder<Enchantment> enchantment) {
         return offer.getResult()
                 .getOrDefault(componentType, ItemEnchantments.EMPTY)
                 .getLevel(enchantment);
     }
 
     private static boolean generatedTradesHaveOnlyMaxedEnchantments(
-            GameTestHelper helper,
-            ServerLevel level,
-            net.minecraft.resources.ResourceKey<VillagerProfession> profession,
-            int professionLevel,
-            DataComponentType<ItemEnchantments> componentType) {
+            final GameTestHelper helper,
+            final ServerLevel level,
+            final net.minecraft.resources.ResourceKey<VillagerProfession> profession,
+            final int professionLevel,
+            final DataComponentType<ItemEnchantments> componentType) {
         boolean foundEnchantments = false;
         for (int i = 0; i < 20; i++) {
-            Villager villager =
+            final Villager villager =
                     createVillager(
                             helper,
                             level,
@@ -1226,9 +1241,11 @@ public final class BetterVillagerTradesGameTests {
                             2,
                             1 + (i / 5));
             for (MerchantOffer offer : villager.getOffers()) {
-                ItemEnchantments enchantments =
+                final ItemEnchantments enchantments =
                         offer.getResult().getOrDefault(componentType, ItemEnchantments.EMPTY);
-                if (enchantments.isEmpty()) continue;
+                if (enchantments.isEmpty()) {
+                    continue;
+                }
                 foundEnchantments = true;
                 for (Holder<Enchantment> enchantment : enchantments.keySet()) {
                     helper.assertTrue(
@@ -1241,17 +1258,17 @@ public final class BetterVillagerTradesGameTests {
     }
 
     private static Villager createVillager(
-            GameTestHelper helper,
-            ServerLevel level,
-            net.minecraft.resources.ResourceKey<VillagerProfession> profession,
-            int levelNumber,
-            int x,
-            int y,
-            int z) {
-        Villager villager = helper.spawn(EntityTypes.VILLAGER, x, y, z);
+            final GameTestHelper helper,
+            final ServerLevel level,
+            final net.minecraft.resources.ResourceKey<VillagerProfession> profession,
+            final int levelNumber,
+            final int x,
+            final int y,
+            final int z) {
+        final Villager villager = helper.spawn(EntityTypes.VILLAGER, x, y, z);
         villager.setNoAi(true);
         villager.getRandom().setSeed(31L * x + 17L * y + z);
-        VillagerData villagerData =
+        final VillagerData villagerData =
                 villager.getVillagerData()
                         .withProfession(level.registryAccess(), profession)
                         .withLevel(levelNumber);
@@ -1263,9 +1280,9 @@ public final class BetterVillagerTradesGameTests {
     // holder outside the registry.
     private static final class UnregisteredProfession extends Holder.Reference<VillagerProfession> {
         private UnregisteredProfession(
-                HolderOwner<VillagerProfession> owner,
-                ResourceKey<VillagerProfession> key,
-                VillagerProfession profession) {
+                final HolderOwner<VillagerProfession> owner,
+                final ResourceKey<VillagerProfession> key,
+                final VillagerProfession profession) {
             super(Type.STAND_ALONE, owner, key, profession);
         }
     }

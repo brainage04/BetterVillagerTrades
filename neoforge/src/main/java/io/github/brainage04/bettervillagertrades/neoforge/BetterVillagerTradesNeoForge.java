@@ -37,7 +37,7 @@ public final class BetterVillagerTradesNeoForge {
                                             Function.identity(),
                                             BetterVillagerTradesNeoForge::registerBoolean));
 
-    public BetterVillagerTradesNeoForge(IEventBus modEventBus) {
+    public BetterVillagerTradesNeoForge(final IEventBus modEventBus) {
         GAME_RULES.register(modEventBus);
         modEventBus.addListener(
                 (FMLCommonSetupEvent event) ->
@@ -48,11 +48,11 @@ public final class BetterVillagerTradesNeoForge {
         NeoForge.EVENT_BUS.addListener(this::onEntityInteract);
     }
 
-    private void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+    private void onEntityInteract(final PlayerInteractEvent.EntityInteract event) {
         if (event.getLevel().isClientSide()) {
             return;
         }
-        InteractionResult result =
+        final InteractionResult result =
                 TradeRerollService.interact(event.getEntity(), event.getTarget(), event.getHand());
         if (result.consumesAction()) {
             event.setCancellationResult(result);
@@ -61,7 +61,7 @@ public final class BetterVillagerTradesNeoForge {
     }
 
     private static DeferredHolder<GameRule<?>, GameRule<Boolean>> registerBoolean(
-            BetterVillagerTrades.BooleanRule rule) {
+            final BetterVillagerTrades.BooleanRule rule) {
         return GAME_RULES.register(
                 rule.name(),
                 () ->

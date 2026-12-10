@@ -30,24 +30,24 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
     private static final ClientboundCommandsPacket.NodeInspector<Object> NO_COMMAND_DETAILS =
             new ClientboundCommandsPacket.NodeInspector<>() {
                 @Override
-                public Identifier suggestionId(ArgumentCommandNode<Object, ?> node) {
+                public Identifier suggestionId(final ArgumentCommandNode<Object, ?> node) {
                     return null;
                 }
 
                 @Override
-                public boolean isExecutable(CommandNode<Object> node) {
+                public boolean isExecutable(final CommandNode<Object> node) {
                     return false;
                 }
 
                 @Override
-                public boolean isRestricted(CommandNode<Object> node) {
+                public boolean isRestricted(final CommandNode<Object> node) {
                     return false;
                 }
             };
     private static final List<String> CONTROL_LABELS = List.of("Reroll trades", "Toggle filter");
 
     @Override
-    public void runTest(ClientGameTestContext context) {
+    public void runTest(final ClientGameTestContext context) {
         ClientGameTestServers.withDedicatedServer(
                 context,
                 ClientGameTestServers.flatServerProperties(),
@@ -70,7 +70,7 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
                                 context,
                                 CONTROL_LABELS,
                                 "Expected both BetterVillagerTrades controls in the trading screen.");
-                        AtomicBoolean serverState = new AtomicBoolean();
+                        final AtomicBoolean serverState = new AtomicBoolean();
                         context.clickScreenButton("Toggle filter");
                         waitForServerCondition(
                                 context,
@@ -78,7 +78,7 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
                                 () -> {
                                     server.runOnServer(
                                             s -> {
-                                                ServerPlayer player =
+                                                final ServerPlayer player =
                                                         s.getPlayerList().getPlayers().getFirst();
                                                 serverState.set(
                                                         !PlayerTradeFilters.get(s)
@@ -106,9 +106,10 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
                                 });
                         server.runOnServer(
                                 s -> {
-                                    if (librarian(s).getOffers().size() != 1)
+                                    if (librarian(s).getOffers().size() != 1) {
                                         throw new AssertionError(
                                                 "Protected button reroll must preserve offers.");
+                                    }
                                 });
                         context.clickScreenButton("Reroll trades");
                         context.waitFor(
@@ -117,14 +118,15 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
                                                 && menu.getOffers().size() > 1);
                         server.runOnServer(
                                 s -> {
-                                    if (librarian(s).getOffers().size() <= 1)
+                                    if (librarian(s).getOffers().size() <= 1) {
                                         throw new AssertionError(
                                                 "Reroll button must replace server offers.");
+                                    }
                                 });
 
                         BetterVillagerTradesShowcase.showMaxEquipment(context);
 
-                        Runnable openOnServer =
+                        final Runnable openOnServer =
                                 () ->
                                         server.runOnServer(
                                                 BetterVillagerTradesClientGameTest
@@ -158,24 +160,28 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
                 });
     }
 
-    private static Villager librarian(MinecraftServer server) {
+    private static Villager librarian(final MinecraftServer server) {
         return (Villager) server.overworld().getEntity(BetterVillagerTradesShowcase.librarianId());
     }
 
     private static void waitForServerCondition(
-            ClientGameTestContext context, String message, BooleanSupplier condition) {
+            final ClientGameTestContext context,
+            final String message,
+            final BooleanSupplier condition) {
         for (int tick = 0; tick < 100; tick++) {
-            if (condition.getAsBoolean()) return;
+            if (condition.getAsBoolean()) {
+                return;
+            }
             context.waitTick();
         }
         throw new AssertionError(message);
     }
 
-    private static void openMerchantScreen(MinecraftServer server) {
-        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+    private static void openMerchantScreen(final MinecraftServer server) {
+        final ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         player.closeContainer();
-        Villager librarian = librarian(server);
-        MerchantOffers offers = new MerchantOffers();
+        final Villager librarian = librarian(server);
+        final MerchantOffers offers = new MerchantOffers();
         offers.add(
                 new MerchantOffer(
                         new ItemCost(Items.EMERALD),
@@ -188,18 +194,18 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
         librarian.openTradingScreen(player, librarian.getDisplayName(), 1);
     }
 
-    private static RootCommandNode<Object> commandTree(String... path) {
+    private static RootCommandNode<Object> commandTree(final String... path) {
         LiteralArgumentBuilder<Object> node = LiteralArgumentBuilder.literal(path[path.length - 1]);
         for (int i = path.length - 2; i >= 0; i--) {
             node = LiteralArgumentBuilder.literal(path[i]).then(node);
         }
-        RootCommandNode<Object> root = new RootCommandNode<>();
+        final RootCommandNode<Object> root = new RootCommandNode<>();
         root.addChild(LiteralArgumentBuilder.literal("bettervillagertrades").then(node).build());
         return root;
     }
 
     private static void sendCommandTree(
-            ClientGameTestContext context, RootCommandNode<Object> root) {
+            final ClientGameTestContext context, final RootCommandNode<Object> root) {
         context.runOnClient(
                 client ->
                         client.getConnection()
@@ -209,8 +215,9 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
 
     // The previous trading screen is still open, so waiting for any MerchantScreen could match it
     // and see buttons built from the previous command tree.
-    private static void reopenMerchantScreen(ClientGameTestContext context, Runnable openOnServer) {
-        Screen previous = context.computeOnClient(client -> client.gui.screen());
+    private static void reopenMerchantScreen(
+            final ClientGameTestContext context, final Runnable openOnServer) {
+        final Screen previous = context.computeOnClient(client -> client.gui.screen());
         openOnServer.run();
         context.waitFor(
                 client ->
@@ -219,10 +226,12 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
     }
 
     private static void assertMerchantControls(
-            ClientGameTestContext context, List<String> expected, String message) {
+            final ClientGameTestContext context,
+            final List<String> expected,
+            final String message) {
         context.runOnClient(
                 client -> {
-                    List<String> controls =
+                    final List<String> controls =
                             merchantButtonLabels(client).stream()
                                     .filter(CONTROL_LABELS::contains)
                                     .toList();
@@ -232,7 +241,7 @@ public final class BetterVillagerTradesClientGameTest implements FabricClientGam
                 });
     }
 
-    private static List<String> merchantButtonLabels(Minecraft client) {
+    private static List<String> merchantButtonLabels(final Minecraft client) {
         if (!(client.gui.screen() instanceof MerchantScreen screen)) {
             throw new AssertionError("Expected the villager trading screen to be open.");
         }

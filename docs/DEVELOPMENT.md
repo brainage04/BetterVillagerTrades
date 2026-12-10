@@ -1,10 +1,12 @@
 # Development
 
-Run `./gradlew --no-daemon build` to emit both loader artifacts under `build/libs`.
+This page covers only what differs from [Building and GameTests](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/GRADLE_RUN_TASKS.md).
 
-The Fabric unit tests live in `fabric/src/test`. Shared server GameTests live in `common/src/gametest` and are registered by both loaders. The Fabric client scenario lives in `fabric/src/gametest`; the film it records (staging, captions and shots) lives in `fabric/src/recording`.
+The Fabric unit tests live in `fabric/src/test`. Shared server GameTests live in `common/src/gametest` and are registered by both loaders. The Fabric client scenario lives in `fabric/src/gametest`, and the film it records (staging, captions and shots) lives in `fabric/src/recording`. Run `./gradlew --no-daemon :fabric:runClientGameTest` for the headless client scenario.
 
-The server GameTests join players through `GameTestPlayer` from BrainageLib's test-only `brainagelib-gametest` artifact, which never ships in the mod. It is not on Maven Central: build it from a sibling checkout by running `./gradlew --no-daemon publishAllPublicationsToLocalRepository` in `../BrainageLib`. CI does the same through `prepare_siblings`.
+The server GameTests join players through `GameTestPlayer` from BrainageLib's test-only `brainagelib-gametest` artifact, which never ships in the mod and is not on Maven Central. `ci_prepare_siblings` in `gradle.properties` makes CI clone BrainageLib at commit `d783aa0a761aa6523fbf3ed291d7b5ca288fbffc` (the `v2.0.0` tag) beside the checkout, as `../BrainageLib`, and publish it to its local repo. A local build needs the same:
 
-Run `./gradlew --no-daemon build runAllGameTests` for the build, unit tests and both server GameTest suites. Run `./gradlew --no-daemon :fabric:runClientGameTest` for the headless client scenario. On Thomas's hosts, put these commands through `heavy`, as described in the workspace `AGENTS.md`.
-
+```shell
+git clone --branch v2.0.0 https://github.com/brainage04/BrainageLib.git ../BrainageLib
+../BrainageLib/gradlew -p ../BrainageLib publishAllPublicationsToLocalRepository
+```
