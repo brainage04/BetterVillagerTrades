@@ -1,9 +1,9 @@
 {
   "entries": [
     {
-      "project": "BetterVillagerTrades",
+      "project": "SmartTrades",
       "label": "Luck 16x16 content doubled behind FULL 8x10 villager face plus nose, doubled and centered; final 32x32.",
-      "path": "pixel/better-villager-trades.png",
+      "path": "pixel/smart-trades.png",
       "method": "Pillow deterministic native-pixel composition",
       "source": "Official Java 1.21.4 client textures; see provenance.json",
       "notes": "Luck 16x16 content doubled behind FULL 8x10 villager face plus nose, doubled and centered; final 32x32."

@@ -39,5 +39,5 @@ if (providers.gradleProperty('useLocalConventions').map { it.toBoolean() }.getOr
 	includeBuild("../MinecraftModConventions")
 }
 
-rootProject.name = 'BetterVillagerTrades'
+rootProject.name = 'SmartTrades'
 include 'common', 'fabric', 'neoforge'

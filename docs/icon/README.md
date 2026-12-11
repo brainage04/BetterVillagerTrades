@@ -1,4 +1,4 @@
-# BetterVillagerTrades icon
+# SmartTrades icon
 
 ## Overview
 
@@ -6,8 +6,8 @@ The mod's icon is `icon.png`: a 512x512 RGBA PNG, 3 011 bytes,
 sha256 `8ff7bda71439ddb312a827510d956a6490379de762e0f3a1b59af5d718b0d965`. It is the native
 32x32 composition described below enlarged **16x with NEAREST** (the icon rule of 2026-10-02:
 square, a power of two, 512 or 1024 px). The mod ships byte-identical copies at
-`common/src/main/resources/assets/bettervillagertrades/icon.png` and
-`fabric/src/gametest/resources/assets/bettervillagertrades/icon.png`.
+`common/src/main/resources/assets/smarttrades/icon.png` and
+`fabric/src/gametest/resources/assets/smarttrades/icon.png`.
 
 Two layers: behind, the vanilla **Luck** mob-effect icon enlarged 2x; in front, a **villager
 head** (full 8x10 face plus its nose) enlarged 2x and centred.
@@ -21,18 +21,18 @@ transparent-border trim.
 
 | | |
 |---|---|
-| Tool | Pillow 12.3.0 on Python 3.13 (`provenance/render.py`, the `BetterVillagerTrades` block) |
+| Tool | Pillow 12.3.0 on Python 3.13 (`provenance/render.py`, the `SmartTrades` block) |
 | Background source | official Java 1.21.4 `assets/minecraft/textures/mob_effect/luck.png` (18x18, sha256 `6289a3a1…`), pinned by URL + member + sha256 in `provenance.json` |
 | Background handling | the texture's fully transparent 1-pixel padding is cropped off (`(1,1)-(17,17)`) to give exactly 16x16 of content (a trim, not a resample), then doubled to 32x32 |
 | Foreground source | official Java 1.21.4 `assets/minecraft/textures/entity/villager/villager.png` (sha256 `dca7cc3e…`) |
 | Foreground geometry | the **full 8x10 villager face** UV `(8,8)-(16,18)`, all ten rows including the chin rather than the 8x8 player crop, with the nose's front UV `(26,2)-(28,6)` overlaid at `(3,6)`; then doubled to 16x20 and centred at `(8,6)` on the 32x32 canvas |
 | Composition | 32x32 canvas, background at `(0,0)`, face on top at `(8,6)` |
-| Final size | the 32x32 composition enlarged 16x with NEAREST to 512x512 (`better-villager-trades-512.png`) |
+| Final size | the 32x32 composition enlarged 16x with NEAREST to 512x512 (`smart-trades-512.png`) |
 
 Everything is integer, deterministic and replayable. Verified while creating this provenance:
 `python3 render.py` in a clean directory holding the 17 shipped source textures reproduces
 the native 32x32 composition byte for byte; since 2026-10-02 the same run also writes the
-shipped 512x512 `icon.png` as `better-villager-trades-512.png`.
+shipped 512x512 `icon.png` as `smart-trades-512.png`.
 
 ## Provenance files
 
@@ -58,7 +58,7 @@ PYTHONPATH=/nix/store/4v9j9wbzyhrlx9980ygbr812313mazy0-python3.13-pillow-12.3.0/
   python3 render.py
 ```
 
-This rewrites `better-villager-trades.png` (native 32x32), `better-villager-trades-512.png` (the
+This rewrites `smart-trades.png` (native 32x32), `smart-trades-512.png` (the
 shipped `icon.png`), the other pixel icons the script contains, and
 `manifest.json`. It needs no network: every texture `render.py` reads is in `sources/`, and each
 one was verified against its pinned sha256 when this provenance was assembled. `render.py`

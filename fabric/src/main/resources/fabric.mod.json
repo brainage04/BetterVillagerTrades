@@ -8,19 +8,19 @@
 		"brainage04"
 	],
 	"contact": {
-		"homepage": "https://github.com/brainage04/BetterVillagerTrades",
-		"sources": "https://github.com/brainage04/BetterVillagerTrades"
+		"homepage": "https://github.com/brainage04/SmartTrades",
+		"sources": "https://github.com/brainage04/SmartTrades"
 	},
 	"license": "MIT",
-	"icon": "assets/bettervillagertrades/icon.png",
+	"icon": "assets/smarttrades/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"io.github.brainage04.bettervillagertrades.fabric.BetterVillagerTradesFabric"
+			"io.github.brainage04.smarttrades.fabric.SmartTradesFabric"
 		]
 	},
 	"mixins": [
-		"bettervillagertrades.mixins.json"
+		"smarttrades.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=${loader_version}",

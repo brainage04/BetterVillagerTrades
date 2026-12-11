@@ -1,6 +1,6 @@
-# BetterVillagerTrades
+# SmartTrades
 
-BetterVillagerTrades is a server-side Fabric and NeoForge mod for Minecraft 26.3 that improves villager trading without requiring modded clients.
+SmartTrades is a server-side Fabric and NeoForge mod for Minecraft 26.3 that improves villager trading without requiring modded clients.
 
 ## Features
 
@@ -12,8 +12,8 @@ BetterVillagerTrades is a server-side Fabric and NeoForge mod for Minecraft 26.3
 - **Reroll rules**: a villager can be rerolled only when it is an adult whose profession has novice trades (nitwits and unemployed villagers have none), it is still a novice with zero trade experience, none of its offers have been used, none of its current offers match one of the requesting player's filters, and it is not trading with another player
 - **Reroll cooldown**: a player can reroll at most once every 10 ticks (0.5 seconds), a gesture inside that cooldown does nothing, and a held sneak-use keeps rerolling at that rate
 - **Blocked rerolls**: when the villager cannot be rerolled, the same gesture opens the villager's normal trading screen and still says why it could not reroll
-- **Per-player filters**: persistent filters prevent rerolls when the current offers contain a desired item or enchantment, enchanted outputs are protected by item and enchantment and other outputs by item, filters are stored per player in the world save, and one player's filters never become global rules. For example, `/bettervillagertrades filter add minecraft:enchanted_book minecraft:mending` protects any Mending book offered by the villager
-- **Client buttons**: players with BetterVillagerTrades installed on the client also get **Reroll trades** and **Toggle filter** buttons beneath the standard trading screen on servers that run it, and each button appears only when the server lets the player use its command (`reroll` or `filter toggle`)
+- **Per-player filters**: persistent filters prevent rerolls when the current offers contain a desired item or enchantment, enchanted outputs are protected by item and enchantment and other outputs by item, filters are stored per player in the world save, and one player's filters never become global rules. For example, `/smarttrades filter add minecraft:enchanted_book minecraft:mending` protects any Mending book offered by the villager
+- **Client buttons**: players with SmartTrades installed on the client also get **Reroll trades** and **Toggle filter** buttons beneath the standard trading screen on servers that run it, and each button appears only when the server lets the player use its command (`reroll` or `filter toggle`)
 
 ## Requirements
 
@@ -23,19 +23,19 @@ BetterVillagerTrades is a server-side Fabric and NeoForge mod for Minecraft 26.3
 
 ## Commands
 
-- `/bettervillagertrades reroll` - rerolls the villager in your open trading session
-- `/bettervillagertrades filter add <item> [enchantment]` - protects matching trade outputs
-- `/bettervillagertrades filter remove <item> [enchantment]` - removes that filter
-- `/bettervillagertrades filter toggle <item> [enchantment]` - adds or removes that filter
-- `/bettervillagertrades filter list` - lists your protected trades
-- `/bettervillagertrades filter clear` - clears your filters
+- `/smarttrades reroll` - rerolls the villager in your open trading session
+- `/smarttrades filter add <item> [enchantment]` - protects matching trade outputs
+- `/smarttrades filter remove <item> [enchantment]` - removes that filter
+- `/smarttrades filter toggle <item> [enchantment]` - adds or removes that filter
+- `/smarttrades filter list` - lists your protected trades
+- `/smarttrades filter clear` - clears your filters
 
 ## Config
 
 Two boolean gamerules control maximum-level outputs independently, and both default to `true`.
 
-- `/gamerule bettervillagertrades:max_enchanted_book_trades <true|false>` - controls stored enchantments on enchanted books
-- `/gamerule bettervillagertrades:max_enchanted_item_trades <true|false>` - controls regular enchantments on enchanted items
+- `/gamerule smarttrades:max_enchanted_book_trades <true|false>` - controls stored enchantments on enchanted books
+- `/gamerule smarttrades:max_enchanted_item_trades <true|false>` - controls regular enchantments on enchanted items
 
 ## Compatibility
 

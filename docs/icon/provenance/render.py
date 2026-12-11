@@ -54,9 +54,9 @@ vface = villager.crop((8, 8, 16, 18))
 vface.alpha_composite(villager.crop((26, 2, 28, 6)), (3, 6))
 im = scale(luck)
 im.alpha_composite(scale(vface), (8, 6))
-save('BetterVillagerTrades', 'better-villager-trades', im, 'Luck 16x16 content doubled behind FULL 8x10 villager face plus nose, doubled and centered; final 32x32.')
+save('SmartTrades', 'smart-trades', im, 'Luck 16x16 content doubled behind FULL 8x10 villager face plus nose, doubled and centered; final 32x32.')
 # Shipped icon (owner rule 2026-10-02: square, 512 or 1024 px): the 32x32 composition enlarged 16x with NEAREST.
-scale(im, 16).save(ROOT / 'better-villager-trades-512.png')
+scale(im, 16).save(ROOT / 'smart-trades-512.png')
 
 # Faithful frame zero mapping from the historical procedural gear algorithm.
 gear, middle = load('gear'), load('gearmiddle')
